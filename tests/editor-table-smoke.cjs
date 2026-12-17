@@ -1,0 +1,89 @@
+const {chromium}=require('playwright');
+const {mkdirSync}=require('node:fs');
+(async()=>{
+  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  mkdirSync('artifacts',{recursive:true});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded',timeout:60000});
+    await page.waitForFunction(()=>Boolean(window.sixdeskTiptap?.commands?.insertTable),null,{timeout:45000});
+    await page.waitForSelector('[data-alt-add="text"]',{timeout:15000});
+    const add=page.locator('[data-alt-add="text"]').first();
+    if(await page.locator('.alt-content-card[data-type="text"]').count()===0)await add.click();
+    const primary=page.locator('.alt-content-card[data-type="text"]:has(#tiptap-editor)').first();
+    await primary.locator('#classicToolbar [data-nr-insert-table]').waitFor({state:'visible',timeout:20000});
+    // Primary TipTap table: rows, columns and header option.
+    await primary.locator('#classicToolbar [data-nr-insert-table]').click();
+    const dialog=page.locator('#nrInsertTablePopover');
+    await dialog.waitFor({state:'visible'});
+    await dialog.locator('#nrTableRows').fill('3');
+    await dialog.locator('#nrTableCols').fill('4');
+    if(!await dialog.locator('#nrTableWithHeader').isChecked())throw Error('Header row default should be enabled');
+    await dialog.locator('[data-nr-table-action="insert"]').click();
+    const primaryTable=primary.locator('#tiptap-editor .ProseMirror table');
+    await primaryTable.waitFor({timeout:10000});
+    if(await primaryTable.locator('tr').count()!==3||await primaryTable.locator('tr').first().locator('th').count()!==4)
+      throw Error('TipTap table dimension/header mismatch');
+    if(await primaryTable.locator('tr').last().locator('td').count()!==4)
+      throw Error('TipTap table body cells mismatch');
+    await primaryTable.locator('tr').nth(1).locator('td').first().click();
+    await page.keyboard.type('Editable data');
+    if(!(await primaryTable.innerText()).includes('Editable data'))throw Error('TipTap table cell typing failed');
+    if(!(await page.evaluate(()=>window.sixdeskTiptap.getHTML())).includes('<table'))
+      throw Error('TipTap table not serialized in editor HTML');
+    await primary.locator('#classicToolbar [data-nr-insert-table]').click();
+    if(!await dialog.locator('#nrTableEditActions').isVisible())throw Error('TipTap edit table actions absent');
+    await dialog.locator('[data-nr-table-action="row"]').click();
+    if(await primaryTable.locator('tr').count()!==4)throw Error('TipTap add row failed');
+    await primaryTable.locator('tr').nth(1).locator('td').first().click();
+    await primary.locator('#classicToolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="column"]').click();
+    if(await primaryTable.locator('tr').nth(1).locator('td').count()!==5)throw Error('TipTap add column failed');
+    await page.screenshot({path:'artifacts/wysiwyg-table-primary-light.png',fullPage:true});
+    // Add another Text Block to exercise the native inline editor.
+    await add.click();
+    const miniCard=page.locator('.alt-content-card[data-type="text"]:has(.alt-mini-editor)').last();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').waitFor({state:'visible',timeout:20000});
+    const miniEditor=miniCard.locator('.alt-mini-editor');
+    await miniEditor.click();
+    await page.keyboard.type('Intro text');
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('#nrTableRows').fill('3');
+    await dialog.locator('#nrTableCols').fill('2');
+    await dialog.locator('#nrTableWithHeader').uncheck();
+    await dialog.locator('[data-nr-table-action="insert"]').click();
+    const miniTable=miniEditor.locator('table.nr-editor-table');
+    await miniTable.waitFor({timeout:10000});
+    if(await miniTable.locator('tr').count()!==3||await miniTable.locator('th').count()!==0
+      ||await miniTable.locator('tr').first().locator('td').count()!==2)
+      throw Error('Mini-editor table dimensions without header mismatch');
+    await miniTable.locator('tr').first().locator('td').first().click();
+    await page.keyboard.type('Cell value');
+    if(!(await miniTable.innerText()).includes('Cell value'))throw Error('Mini-editor table text not editable');
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    if(!await dialog.locator('#nrTableEditActions').isVisible())throw Error('Mini editor table actions absent');
+    await dialog.locator('[data-nr-table-action="row"]').click();
+    if(await miniTable.locator('tr').count()!==4)throw Error('Mini editor add row failed');
+    await miniTable.locator('tr').nth(1).locator('td').first().click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="column"]').click();
+    if(await miniTable.locator('tr').first().locator('td').count()!==3)throw Error('Mini editor add col failed');
+    await miniTable.locator('tr').nth(1).locator('td').first().click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="header"]').click();
+    if(await miniTable.locator('thead th').count()!==3)throw Error('Mini editor toggle header failed');
+    await page.screenshot({path:'artifacts/wysiwyg-table-mini-light.png',fullPage:true});
+    await page.evaluate(()=>{document.documentElement.dataset.theme='dark'});
+    await page.waitForTimeout(150);
+    await page.screenshot({path:'artifacts/wysiwyg-table-dark.png',fullPage:true});
+    await page.setViewportSize({width:390,height:800});
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    const dims=await dialog.boundingBox();
+    if(!dims||dims.x<0||dims.x+dims.width>391)throw Error('Mobile popover overflow');
+    await page.screenshot({path:'artifacts/wysiwyg-table-mobile.png',fullPage:true});
+    if(errors.length)throw Error('Browser runtime errors: '+errors.slice(0,5).join('; '));
+    console.log('PASS: Primary TipTap TableKit, mini WYSIWYG table, editing controls, Light/Dark and mobile');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e.stack||e);process.exitCode=1});
