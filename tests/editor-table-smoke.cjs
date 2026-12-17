@@ -83,6 +83,31 @@ const {mkdirSync}=require('node:fs');
     const dims=await dialog.boundingBox();
     if(!dims||dims.x<0||dims.x+dims.width>391)throw Error('Mobile popover overflow');
     await page.screenshot({path:'artifacts/wysiwyg-table-mobile.png',fullPage:true});
+    await dialog.locator('[data-nr-table-close]').first().click();
+    // Regression: all destructive table actions stay scoped to the active table.
+    await miniTable.locator('tbody tr').first().locator('td').first().click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="delete-column"]').click();
+    if(await miniTable.locator('tbody tr').first().locator('td').count()!==2)
+      throw Error('Mini editor delete column failed');
+    await miniTable.locator('tbody tr').first().locator('td').first().click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="delete-row"]').click();
+    if(await miniTable.locator('tr').count()!==3)throw Error('Mini editor delete row failed');
+    await miniTable.locator('tbody tr').first().locator('td').first().click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="delete-table"]').click();
+    if(await miniEditor.locator('table.nr-editor-table').count()!==0)
+      throw Error('Mini editor delete table failed');
+    if(!(await miniEditor.innerText()).includes('Intro text'))
+      throw Error('Deleting table must preserve other Text Block content');
+    await primaryTable.locator('tr').nth(1).locator('td').first().click();
+    await primary.locator('#classicToolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-table-action="delete-table"]').click();
+    if(await primary.locator('#tiptap-editor .ProseMirror table').count()!==0)
+      throw Error('TipTap delete table failed');
+    if(!(await page.evaluate(()=>window.sixdeskTiptap.getHTML())).includes('<p'))
+      throw Error('Deleting table must retain article document');
     if(errors.length)throw Error('Browser runtime errors: '+errors.slice(0,5).join('; '));
     console.log('PASS: Primary TipTap TableKit, mini WYSIWYG table, editing controls, Light/Dark and mobile');
   }finally{await browser.close();}
