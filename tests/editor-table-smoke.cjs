@@ -84,6 +84,9 @@ const {mkdirSync}=require('node:fs');
     if(!dims||dims.x<0||dims.x+dims.width>391)throw Error('Mobile popover overflow');
     await page.screenshot({path:'artifacts/wysiwyg-table-mobile.png',fullPage:true});
     await dialog.locator('[data-nr-table-close]').first().click();
+    // Run destructive CRUD checks on desktop; the 390px mobile step above
+    // already verifies popup geometry without invoking the separate settings drawer.
+    await page.setViewportSize({width:1440,height:900});
     // Regression: all destructive table actions stay scoped to the active table.
     await miniTable.locator('tbody tr').first().locator('td').first().click();
     await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
