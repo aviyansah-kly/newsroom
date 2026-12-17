@@ -21,5 +21,10 @@ Adds table creation and editing inside **Text content blocks** in Newsroom's Edi
 - `tests/editor-table-smoke.cjs`: Chromium QA for both editors, dimensions, editable cell content, insertion actions, header behavior, Light/Dark and mobile.
 - `.github/workflows/wysiwyg-table-smoke.yml`: Ubuntu 24.04 isolated Chromium QA to avoid known Playwright incompatibility on older `ubuntu-latest` workflows.
 
+## QA and baseline acceptance
+- Dedicated Chromium test on Ubuntu 24.04 has passed for table insertion/editing and Light/Dark/mobile screenshots. Extended destructive-action tests are included in the latest CI revision.
+- Several repository-wide checks intentionally freeze the exact approved `index.html` blob SHA. Adding the TableKit extension changes that file and therefore trips the **locked baseline** guards. These checks must be reviewed and the new baseline explicitly approved; do not suppress or bypass them.
+- The old browser workflows using `ubuntu-latest` can also fail during Playwright installation on Ubuntu 26.04 before reaching app assertions.
+
 ## Safeguards
 Do not merge to `main` or deploy to the production Newsroom Worker without Product Design approval and passing feature QA. Existing Article Settings, Review & Publish, schemas, and user management are not modified.
