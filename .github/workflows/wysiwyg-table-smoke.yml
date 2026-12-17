@@ -1,0 +1,44 @@
+name: Newsroom WYSIWYG Table QA
+on:
+  push:
+    branches:
+      - feature/wysiwyg-insert-table
+    paths:
+      - index.html
+      - scripts/newsroom-inline-table.js
+      - styles/newsroom-inline-table.css
+      - tests/editor-table-smoke.cjs
+      - .github/workflows/wysiwyg-table-smoke.yml
+  pull_request:
+    paths:
+      - index.html
+      - scripts/newsroom-inline-table.js
+      - styles/newsroom-inline-table.css
+      - tests/editor-table-smoke.cjs
+  workflow_dispatch:
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test WYSIWYG Insert Table
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/newsroom-table.log 2>&1 &
+          sleep 2
+          node tests/editor-table-smoke.cjs
+      - name: Upload table QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsroom-wysiwyg-table-qa
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
