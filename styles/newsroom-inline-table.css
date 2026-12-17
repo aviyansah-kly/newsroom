@@ -194,7 +194,7 @@ body.alt-editor-layout .nr-table-grid-preview button{
 }
 body.alt-editor-layout .nr-table-grid-preview button.is-selected{
   border-color:var(--nr-ui-focus,var(--nr-blue,#2563eb));
-  background:var(--nr-ui-control-active,#dbeafe);
+  background:color-mix(in srgb,var(--nr-ui-focus,var(--nr-blue,#2563eb)) 18%,var(--nr-ui-panel,var(--nr-surface,#fff)));
 }
 body.alt-editor-layout .nr-table-grid-preview button.is-header{
   background:var(--nr-ui-focus,var(--nr-blue,#2563eb));
