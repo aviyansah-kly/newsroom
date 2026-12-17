@@ -140,8 +140,20 @@ const {mkdirSync}=require('node:fs');
     if(await oneClickTable.count()!==1||await oneClickTable.locator('tr').count()!==3
       ||await oneClickTable.locator('tr').first().locator('th,td').count()!==2)
       throw Error('One click visual grid picker should immediately insert 2 x 3 table');
-    // Keyboard: picker supports arrow navigation and Escape returns to toolbar.
+    // Keyboard: first move the caret into the paragraph AFTER the new table,
+    // so reopening Table correctly uses Insert mode rather than Edit Table mode.
+    await miniEditor.evaluate(el=>{
+      const paragraphs=[...el.querySelectorAll(':scope > p')];
+      const after=paragraphs[paragraphs.length-1];
+      if(!after)throw Error('Mini editor must preserve a paragraph after inserted table');
+      const range=document.createRange();
+      range.selectNodeContents(after);range.collapse(false);
+      const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+      el.focus();
+    });
     await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    if(!await dialog.locator('#nrTableInsertPane').isVisible())
+      throw Error('Inserting after an existing table must present the table size picker');
     await dialog.locator('[data-nr-grid-row="3"][data-nr-grid-col="3"]').focus();
     await page.keyboard.press('ArrowRight');
     if((await page.locator(':focus').getAttribute('data-nr-grid-col'))!=='4')
