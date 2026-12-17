@@ -18,6 +18,15 @@ const {mkdirSync}=require('node:fs');
     await primary.locator('#classicToolbar [data-nr-insert-table]').click();
     const dialog=page.locator('#nrInsertTablePopover');
     await dialog.waitFor({state:'visible'});
+    if(!await dialog.locator('#nrTableInsertPane').isVisible())
+      throw Error('Outside a table the dialog must present an insertion grid');
+    if(await dialog.locator('#nrTableEditActions').isVisible())
+      throw Error('Table edit actions must be hidden during table creation');
+    if(await dialog.locator('#nrTableGridPreview button').count()!==36)
+      throw Error('Visual table picker must provide six by six selectable tiles');
+    await dialog.locator('[data-nr-grid-row="4"][data-nr-grid-col="4"]').hover();
+    if(!(await dialog.locator('#nrTableGridLabel').textContent()).includes('4 columns × 4 rows'))
+      throw Error('Visual grid must preview hovered dimensions');
     await dialog.locator('#nrTableRows').fill('3');
     await dialog.locator('#nrTableCols').fill('4');
     if(!await dialog.locator('#nrTableWithHeader').isChecked())throw Error('Header row default should be enabled');
@@ -35,6 +44,10 @@ const {mkdirSync}=require('node:fs');
       throw Error('TipTap table not serialized in editor HTML');
     await primary.locator('#classicToolbar [data-nr-insert-table]').click();
     if(!await dialog.locator('#nrTableEditActions').isVisible())throw Error('TipTap edit table actions absent');
+    if(await dialog.locator('#nrTableInsertPane').isVisible())
+      throw Error('Insertion controls must be hidden while editing an existing table');
+    if((await dialog.locator('#nrTablePopoverTitle').textContent())!=='Edit Table')
+      throw Error('Table editing needs a contextual heading');
     await dialog.locator('[data-nr-table-action="row"]').click();
     if(await primaryTable.locator('tr').count()!==4)throw Error('TipTap add row failed');
     await primaryTable.locator('tr').nth(1).locator('td').first().click();
@@ -100,6 +113,11 @@ const {mkdirSync}=require('node:fs');
     await miniTable.locator('tbody tr').first().locator('td').first().click();
     await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
     await dialog.locator('[data-nr-table-action="delete-table"]').click();
+    if(!await dialog.locator('[data-nr-table-action="delete-table"]').evaluate(el=>el.classList.contains('confirm-pending')))
+      throw Error('Delete Table should require explicit confirmation');
+    if(await miniEditor.locator('table.nr-editor-table').count()!==1)
+      throw Error('First Delete Table click must not remove content');
+    await dialog.locator('[data-nr-table-action="delete-table"]').click();
     if(await miniEditor.locator('table.nr-editor-table').count()!==0)
       throw Error('Mini editor delete table failed');
     if(!(await miniEditor.innerText()).includes('Intro text'))
@@ -107,10 +125,31 @@ const {mkdirSync}=require('node:fs');
     await primaryTable.locator('tr').nth(1).locator('td').first().click();
     await primary.locator('#classicToolbar [data-nr-insert-table]').click();
     await dialog.locator('[data-nr-table-action="delete-table"]').click();
+    if(await primary.locator('#tiptap-editor .ProseMirror table').count()!==1)
+      throw Error('First Delete Table click must not remove TipTap table');
+    await dialog.locator('[data-nr-table-action="delete-table"]').click();
     if(await primary.locator('#tiptap-editor .ProseMirror table').count()!==0)
       throw Error('TipTap delete table failed');
     if(!(await page.evaluate(()=>window.sixdeskTiptap.getHTML())).includes('<p'))
       throw Error('Deleting table must retain article document');
+    // Fast path: choose 2 columns × 3 rows in one click, no form submission.
+    await miniEditor.click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-grid-row="3"][data-nr-grid-col="2"]').click();
+    const oneClickTable=miniEditor.locator('table.nr-editor-table');
+    if(await oneClickTable.count()!==1||await oneClickTable.locator('tr').count()!==3
+      ||await oneClickTable.locator('tr').first().locator('th,td').count()!==2)
+      throw Error('One click visual grid picker should immediately insert 2 x 3 table');
+    // Keyboard: picker supports arrow navigation and Escape returns to toolbar.
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-grid-row="3"][data-nr-grid-col="3"]').focus();
+    await page.keyboard.press('ArrowRight');
+    if((await page.locator(':focus').getAttribute('data-nr-grid-col'))!=='4')
+      throw Error('Grid picker keyboard arrow navigation failed');
+    await page.keyboard.press('Escape');
+    if(await dialog.isVisible())throw Error('Escape must close the table picker');
+    if(!await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').evaluate(el=>el===document.activeElement))
+      throw Error('Escape must restore focus to the table button');
     if(errors.length)throw Error('Browser runtime errors: '+errors.slice(0,5).join('; '));
     console.log('PASS: Primary TipTap TableKit, mini WYSIWYG table, editing controls, Light/Dark and mobile');
   }finally{await browser.close();}
