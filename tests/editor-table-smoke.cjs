@@ -95,6 +95,17 @@ const {mkdirSync}=require('node:fs');
     await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
     const dims=await dialog.boundingBox();
     if(!dims||dims.x<0||dims.x+dims.width>391)throw Error('Mobile popover overflow');
+    const dangerContrast=await dialog.locator('[data-nr-table-action="delete-table"]').evaluate(el=>{
+      const style=getComputedStyle(el);
+      const luminance=(rgb)=>{
+        const channels=rgb.match(/[\d.]+/g).slice(0,3).map(v=>Number(v)/255);
+        return channels.reduce((sum,v,i)=>sum+[.2126,.7152,.0722][i]*
+          (v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
+      };
+      const fg=luminance(style.color),bg=luminance(style.backgroundColor);
+      return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+    });
+    if(dangerContrast<4.5)throw Error('Mobile dark-mode Delete Table text contrast below 4.5:1');
     await page.screenshot({path:'artifacts/wysiwyg-table-mobile.png',fullPage:true});
     await dialog.locator('[data-nr-table-close]').first().click();
     // Run destructive CRUD checks on desktop; the 390px mobile step above

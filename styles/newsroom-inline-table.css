@@ -237,9 +237,15 @@ body.alt-editor-layout .nr-table-edit-grid .nr-table-danger{
   border-color:var(--nr-ui-danger-border,#fecaca);
   background:var(--nr-ui-danger-bg,#fff7f7);
 }
+html[data-theme="dark"] body.alt-editor-layout .nr-table-edit-grid button.nr-table-danger:not(.confirm-pending){
+  color:#fca5a5;background:#351f27;border-color:#77404a;
+}
 body.alt-editor-layout .nr-table-edit-grid .nr-table-danger.confirm-pending{
-  background:var(--nr-red,#dc2626);
-  color:#fff;border-color:var(--nr-red,#dc2626);
+  background:#b91c1c;
+  color:#fff;border-color:#b91c1c;
+}
+body.alt-editor-layout .nr-table-edit-grid button:disabled{
+  cursor:not-allowed;opacity:.55;
 }
 @media(prefers-reduced-motion:reduce){
   body.alt-editor-layout .nr-table-grid-preview button{transition:none}
