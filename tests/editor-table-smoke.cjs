@@ -171,6 +171,18 @@ const {mkdirSync}=require('node:fs');
     if(await smallTable.locator('tr').count()!==1||
        await smallTable.locator('tr').first().locator('th,td').count()!==1)
       throw Error('One-by-one visual grid choice must not silently become 2×2');
+    // The last row/column must not bypass whole-table deletion confirmation.
+    await smallTable.locator('th,td').click();
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    if(!await dialog.locator('[data-nr-table-action="delete-row"]').isDisabled()
+      ||!await dialog.locator('[data-nr-table-action="delete-column"]').isDisabled())
+      throw Error('Delete Row and Delete Column must not remove an entire single-cell table');
+    await dialog.locator('[data-nr-table-action="delete-table"]').click();
+    if(await miniEditor.locator('table.nr-editor-table').count()!==2)
+      throw Error('A single-cell table still requires confirmation before deletion');
+    await dialog.locator('[data-nr-table-action="delete-table"]').click();
+    if(await miniEditor.locator('table.nr-editor-table').count()!==1)
+      throw Error('Confirming deletion must remove only the selected single-cell table');
     if(errors.length)throw Error('Browser runtime errors: '+errors.slice(0,5).join('; '));
     console.log('PASS: Primary TipTap TableKit, mini WYSIWYG table, editing controls, Light/Dark and mobile');
   }finally{await browser.close();}

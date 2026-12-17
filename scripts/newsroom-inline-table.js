@@ -205,6 +205,14 @@
       const table=context.kind==='mini'?active.cell?.closest('table'):null;
       const hasHeader=context.kind==='mini'?!!table?.tHead:context.editor.isActive('tableHeader');
       p.querySelector('#nrTableHeaderAction').textContent=hasHeader?'Remove Header Row':'Toggle Header Row';
+      for(const [action,disable] of [
+        ['delete-row',!!table && table.rows.length<=1],
+        ['delete-column',!!table && active.cell.parentElement.cells.length<=1]
+      ]){
+        const button=p.querySelector('[data-nr-table-action="'+action+'"]');
+        button.disabled=disable;
+        button.title=disable?'Use Delete Table to remove the last row or column':'';
+      }
     }
     p.hidden=false;
     positionPopover(trigger);
@@ -308,14 +316,13 @@
         if(tr===row)target=newCell;
       }
     }else if(action==='delete-row'){
-      if(table.rows.length<=1){table.remove();target=null;}
-      else {target=row.nextElementSibling?.cells[0]||row.previousElementSibling?.cells[0]||null;row.remove();}
+      if(table.rows.length<=1)return false;
+      target=row.nextElementSibling?.cells[0]||row.previousElementSibling?.cells[0]||null;
+      row.remove();
     }else if(action==='delete-column'){
-      if(row.cells.length<=1){table.remove();target=null;}
-      else {
-        for(const tr of table.rows)tr.cells[columnIndex]?.remove();
-        target=row.cells[Math.min(columnIndex,row.cells.length-1)]||null;
-      }
+      if(row.cells.length<=1)return false;
+      for(const tr of table.rows)tr.cells[columnIndex]?.remove();
+      target=row.cells[Math.min(columnIndex,row.cells.length-1)]||null;
     }else if(action==='delete-table'){table.remove();target=null;}
     else if(action==='header'){
       if(table.tHead){
