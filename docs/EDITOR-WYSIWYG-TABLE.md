@@ -8,7 +8,7 @@ Adds table creation and editing inside **Text content blocks** in Newsroom's Edi
 
 ## UX
 - Click **Table** in a Text Block toolbar.
-- Choose **Rows** and **Columns** (1–12 each); **Header Row** is enabled by default.
+- Select a table size in one click via a visual **6 × 6 grid**, or enter exact **Rows** and **Columns** (1–12 each). A live dimension label follows hover/focus, with keyboard arrow navigation. **Header Row** is enabled by default.
 - The popup shows **Insert Table** mode only when outside tables. Inside a table it switches to contextual **Edit Table**, grouping Add / Structure / Remove actions. Delete Table requires an explicit second confirmation click. Keyboard arrow navigation is supported on the visual grid; Escape closes and returns focus.
 - Cells are editable in place. When the caret is inside a table, open **Table** again to access **Add Row Below**, **Add Column Right**, **Delete Row**, **Delete Column**, **Toggle Header Row**, and **Delete Table**.
 - Supports keyboard focus, Escape and outside-click dismissals, responsive dialog placement, semantic Light/Dark tokens, and compact Lucide iconography.
