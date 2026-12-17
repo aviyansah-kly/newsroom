@@ -65,17 +65,17 @@
         '<div id="nrTableInsertPane" class="nr-table-insert-pane">'+
           '<div class="nr-table-grid-caption"><span>Choose a size</span><strong id="nrTableGridLabel" aria-live="polite">3 × 3</strong></div>'+
           '<div id="nrTableGridPreview" class="nr-table-grid-preview" role="group" aria-label="Choose table dimensions, click to insert"></div>'+
-          '<p class="nr-table-tip">Pilih kotak untuk langsung menyisipkan tabel.</p>'+
-          '<div class="nr-table-custom-label">Custom Size <span>maks. 12 × 12</span></div>'+
+          '<p class="nr-table-tip">Click a square to insert the table instantly.</p>'+
+          '<div class="nr-table-custom-label">Custom Size <span>up to 12 × 12</span></div>'+
           '<div class="nr-table-dimensions">'+
-            '<label><span>Rows</span><input id="nrTableRows" type="number" inputmode="numeric" min="2" max="12" step="1" value="3"></label>'+
-            '<label><span>Columns</span><input id="nrTableCols" type="number" inputmode="numeric" min="2" max="12" step="1" value="3"></label>'+
+            '<label><span>Rows</span><input id="nrTableRows" type="number" inputmode="numeric" min="1" max="12" step="1" value="3"></label>'+
+            '<label><span>Columns</span><input id="nrTableCols" type="number" inputmode="numeric" min="1" max="12" step="1" value="3"></label>'+
           '</div>'+
           '<label class="nr-table-head-option"><input id="nrTableWithHeader" type="checkbox" checked><span>Header Row</span></label>'+
           '<div class="nr-table-popup-actions"><button type="button" data-nr-table-close>Cancel</button><button type="button" class="nr-table-primary" data-nr-table-action="insert"><i data-lucide="table-2"></i>Insert Table</button></div>'+
         '</div>'+
         '<div id="nrTableEditActions" class="nr-table-edit-actions" hidden>'+
-          '<p class="nr-table-tip">Perubahan mengikuti sel yang sedang dipilih di dalam tabel.</p>'+
+          '<p class="nr-table-tip">Actions apply to the selected table cell.</p>'+
           '<div class="nr-table-edit-section"><span class="nr-table-edit-label">Add</span><div class="nr-table-edit-grid">'+
             '<button type="button" data-nr-table-action="row"><i data-lucide="rows-3"></i>Add Row Below</button>'+
             '<button type="button" data-nr-table-action="column"><i data-lucide="columns-3"></i>Add Column Right</button>'+
@@ -95,8 +95,8 @@
     const grid=popover.querySelector('#nrTableGridPreview');
     let hover=null;
     const paint=(size)=>{
-      const rows=size?.rows||clamp(popover.querySelector('#nrTableRows').value,2,12);
-      const cols=size?.cols||clamp(popover.querySelector('#nrTableCols').value,2,12);
+      const rows=size?.rows||clamp(popover.querySelector('#nrTableRows').value,1,12);
+      const cols=size?.cols||clamp(popover.querySelector('#nrTableCols').value,1,12);
       const header=popover.querySelector('#nrTableWithHeader').checked;
       grid.querySelectorAll('[data-nr-grid-row]').forEach(button=>{
         const row=Number(button.dataset.nrGridRow),col=Number(button.dataset.nrGridCol);
@@ -199,7 +199,7 @@
     p.querySelector('#nrTableEditActions').hidden=!inTable;
     p.querySelector('#nrTableInsertPane').hidden=inTable;
     p.querySelector('#nrTablePopoverTitle').textContent=inTable?'Edit Table':'Insert Table';
-    p.querySelector('#nrTablePopoverSubtitle').textContent=inTable?'Kelola baris dan kolom':'Pilih ukuran tabel';
+    p.querySelector('#nrTablePopoverSubtitle').textContent=inTable?'Manage rows and columns':'Choose table dimensions';
     p.dataset.mode=inTable?'edit':'insert';
     if(inTable){
       const table=context.kind==='mini'?active.cell?.closest('table'):null;
@@ -247,8 +247,8 @@
   }
   function insertTable(){
     const context=active;if(!context)return;
-    const rows=clamp(popover.querySelector('#nrTableRows').value,2,12);
-    const cols=clamp(popover.querySelector('#nrTableCols').value,2,12);
+    const rows=clamp(popover.querySelector('#nrTableRows').value,1,12);
+    const cols=clamp(popover.querySelector('#nrTableCols').value,1,12);
     const header=popover.querySelector('#nrTableWithHeader').checked;
     popover.querySelector('#nrTableRows').value=String(rows);
     popover.querySelector('#nrTableCols').value=String(cols);
