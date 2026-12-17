@@ -162,6 +162,15 @@ const {mkdirSync}=require('node:fs');
     if(await dialog.isVisible())throw Error('Escape must close the table picker');
     if(!await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').evaluate(el=>el===document.activeElement))
       throw Error('Escape must restore focus to the table button');
+    // All visible tiles must insert the dimensions they show, including 1×1.
+    await miniCard.locator('.alt-mini-toolbar [data-nr-insert-table]').click();
+    await dialog.locator('[data-nr-grid-row="1"][data-nr-grid-col="1"]').click();
+    if(await miniEditor.locator('table.nr-editor-table').count()!==2)
+      throw Error('One-by-one grid choice must create a second table');
+    const smallTable=miniEditor.locator('table.nr-editor-table').last();
+    if(await smallTable.locator('tr').count()!==1||
+       await smallTable.locator('tr').first().locator('th,td').count()!==1)
+      throw Error('One-by-one visual grid choice must not silently become 2×2');
     if(errors.length)throw Error('Browser runtime errors: '+errors.slice(0,5).join('; '));
     console.log('PASS: Primary TipTap TableKit, mini WYSIWYG table, editing controls, Light/Dark and mobile');
   }finally{await browser.close();}
