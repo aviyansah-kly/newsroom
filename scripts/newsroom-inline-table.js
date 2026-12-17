@@ -57,56 +57,114 @@
     popover.id='nrInsertTablePopover';
     popover.className='nr-insert-table-popover';
     popover.setAttribute('role','dialog');
-    popover.setAttribute('aria-label','Insert Table');
+    popover.setAttribute('aria-label','Table actions');
     popover.hidden=true;
     popover.innerHTML=
-      '<div class="nr-table-popup-head"><strong>Insert Table</strong><button type="button" data-nr-table-close aria-label="Close"><i data-lucide="x"></i></button></div>'+
+      '<div class="nr-table-popup-head"><div><strong id="nrTablePopoverTitle">Insert Table</strong><small id="nrTablePopoverSubtitle">Pilih ukuran tabel</small></div><button type="button" data-nr-table-close aria-label="Close"><i data-lucide="x"></i></button></div>'+
       '<div class="nr-table-popup-body">'+
-        '<div class="nr-table-dimensions">'+
-          '<label><span>Rows</span><input id="nrTableRows" type="number" inputmode="numeric" min="2" max="12" step="1" value="3"></label>'+
-          '<label><span>Columns</span><input id="nrTableCols" type="number" inputmode="numeric" min="2" max="12" step="1" value="3"></label>'+
+        '<div id="nrTableInsertPane" class="nr-table-insert-pane">'+
+          '<div class="nr-table-grid-caption"><span>Choose a size</span><strong id="nrTableGridLabel" aria-live="polite">3 × 3</strong></div>'+
+          '<div id="nrTableGridPreview" class="nr-table-grid-preview" role="group" aria-label="Choose table dimensions, click to insert"></div>'+
+          '<p class="nr-table-tip">Pilih kotak untuk langsung menyisipkan tabel.</p>'+
+          '<div class="nr-table-custom-label">Custom Size <span>maks. 12 × 12</span></div>'+
+          '<div class="nr-table-dimensions">'+
+            '<label><span>Rows</span><input id="nrTableRows" type="number" inputmode="numeric" min="2" max="12" step="1" value="3"></label>'+
+            '<label><span>Columns</span><input id="nrTableCols" type="number" inputmode="numeric" min="2" max="12" step="1" value="3"></label>'+
+          '</div>'+
+          '<label class="nr-table-head-option"><input id="nrTableWithHeader" type="checkbox" checked><span>Header Row</span></label>'+
+          '<div class="nr-table-popup-actions"><button type="button" data-nr-table-close>Cancel</button><button type="button" class="nr-table-primary" data-nr-table-action="insert"><i data-lucide="table-2"></i>Insert Table</button></div>'+
         '</div>'+
-        '<label class="nr-table-head-option"><input id="nrTableWithHeader" type="checkbox" checked><span>Header Row</span></label>'+
-        '<div class="nr-table-grid-wrap"><div id="nrTableGridPreview" class="nr-table-grid-preview" aria-hidden="true"></div><span id="nrTableGridLabel">3 × 3</span></div>'+
-        '<div class="nr-table-popup-actions"><button type="button" data-nr-table-close>Cancel</button><button type="button" class="nr-table-primary" data-nr-table-action="insert"><i data-lucide="table-2"></i>Insert Table</button></div>'+
         '<div id="nrTableEditActions" class="nr-table-edit-actions" hidden>'+
-          '<span class="nr-table-edit-label">Edit Selected Table</span>'+
-          '<div class="nr-table-edit-grid">'+
-            '<button type="button" data-nr-table-action="row">Add Row Below</button>'+
-            '<button type="button" data-nr-table-action="column">Add Column Right</button>'+
+          '<p class="nr-table-tip">Perubahan mengikuti sel yang sedang dipilih di dalam tabel.</p>'+
+          '<div class="nr-table-edit-section"><span class="nr-table-edit-label">Add</span><div class="nr-table-edit-grid">'+
+            '<button type="button" data-nr-table-action="row"><i data-lucide="rows-3"></i>Add Row Below</button>'+
+            '<button type="button" data-nr-table-action="column"><i data-lucide="columns-3"></i>Add Column Right</button>'+
+          '</div></div>'+
+          '<div class="nr-table-edit-section"><span class="nr-table-edit-label">Structure</span><div class="nr-table-edit-grid">'+
+            '<button type="button" data-nr-table-action="header"><i data-lucide="heading"></i><span id="nrTableHeaderAction">Toggle Header Row</span></button>'+
+          '</div></div>'+
+          '<div class="nr-table-edit-section"><span class="nr-table-edit-label">Remove</span><div class="nr-table-edit-grid">'+
             '<button type="button" data-nr-table-action="delete-row">Delete Row</button>'+
             '<button type="button" data-nr-table-action="delete-column">Delete Column</button>'+
-            '<button type="button" data-nr-table-action="header">Toggle Header Row</button>'+
             '<button type="button" class="nr-table-danger" data-nr-table-action="delete-table">Delete Table</button>'+
-          '</div>'+
+          '</div></div>'+
         '</div>'+
       '</div>';
     document.body.appendChild(popover);
     if(window.lucide?.createIcons)window.lucide.createIcons({nodes:[popover]});
-    const refresh=()=>{
-      const rows=clamp(popover.querySelector('#nrTableRows').value,2,12);
-      const cols=clamp(popover.querySelector('#nrTableCols').value,2,12);
-      const grid=popover.querySelector('#nrTableGridPreview');
-      grid.replaceChildren();
-      grid.style.gridTemplateColumns='repeat('+Math.min(cols,6)+',minmax(0,1fr))';
-      for(let i=0;i<Math.min(rows,6)*Math.min(cols,6);i++){
-        const cell=document.createElement('span');
-        if(i<Math.min(cols,6) && popover.querySelector('#nrTableWithHeader').checked)cell.className='is-header';
-        grid.appendChild(cell);
-      }
-      popover.querySelector('#nrTableGridLabel').textContent=rows+' × '+cols+(rows>6||cols>6?' (preview 6 × 6)':'');
+    const grid=popover.querySelector('#nrTableGridPreview');
+    let hover=null;
+    const paint=(size)=>{
+      const rows=size?.rows||clamp(popover.querySelector('#nrTableRows').value,2,12);
+      const cols=size?.cols||clamp(popover.querySelector('#nrTableCols').value,2,12);
+      const header=popover.querySelector('#nrTableWithHeader').checked;
+      grid.querySelectorAll('[data-nr-grid-row]').forEach(button=>{
+        const row=Number(button.dataset.nrGridRow),col=Number(button.dataset.nrGridCol);
+        const selected=row<=rows&&col<=cols;
+        button.classList.toggle('is-selected',selected);
+        button.classList.toggle('is-header',selected&&row===1&&header);
+      });
+      popover.querySelector('#nrTableGridLabel').textContent=cols+' columns × '+rows+' rows';
     };
+    for(let row=1;row<=6;row++)for(let col=1;col<=6;col++){
+      const tile=document.createElement('button');tile.type='button';
+      tile.dataset.nrGridRow=String(row);tile.dataset.nrGridCol=String(col);
+      tile.setAttribute('aria-label',col+' columns, '+row+' rows. Click to insert table');
+      tile.title=col+' × '+row;tile.tabIndex=-1;
+      grid.appendChild(tile);
+    }
+    grid.querySelector('[data-nr-grid-row="3"][data-nr-grid-col="3"]').tabIndex=0;
+    const refresh=()=>paint(hover);
+    grid.addEventListener('mouseover',event=>{
+      const tile=event.target.closest('[data-nr-grid-row]');
+      if(tile){hover={rows:Number(tile.dataset.nrGridRow),cols:Number(tile.dataset.nrGridCol)};paint(hover);}
+    });
+    grid.addEventListener('mouseleave',()=>{hover=null;paint();});
+    grid.addEventListener('focusin',event=>{
+      const tile=event.target.closest('[data-nr-grid-row]');
+      if(tile){hover={rows:Number(tile.dataset.nrGridRow),cols:Number(tile.dataset.nrGridCol)};paint(hover);}
+    });
+    grid.addEventListener('focusout',event=>{
+      if(!grid.contains(event.relatedTarget)){hover=null;paint();}
+    });
+    grid.addEventListener('keydown',event=>{
+      const tile=event.target.closest('[data-nr-grid-row]');
+      if(!tile)return;
+      const moves={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+      const move=moves[event.key];if(!move)return;
+      event.preventDefault();
+      const row=clamp(Number(tile.dataset.nrGridRow)+move[0],1,6);
+      const col=clamp(Number(tile.dataset.nrGridCol)+move[1],1,6);
+      const next=grid.querySelector('[data-nr-grid-row="'+row+'"][data-nr-grid-col="'+col+'"]');
+      tile.tabIndex=-1;next.tabIndex=0;next.focus();
+    });
     popover.addEventListener('input',refresh);
     popover.addEventListener('change',refresh);
     popover.addEventListener('click',event=>{
-      if(event.target.closest('[data-nr-table-close]')){close();return;}
+      if(event.target.closest('[data-nr-table-close]')){close(true);return;}
+      const tile=event.target.closest('[data-nr-grid-row]');
+      if(tile&&active){
+        popover.querySelector('#nrTableRows').value=tile.dataset.nrGridRow;
+        popover.querySelector('#nrTableCols').value=tile.dataset.nrGridCol;
+        insertTable();return;
+      }
       const action=event.target.closest('[data-nr-table-action]')?.dataset.nrTableAction;
       if(!action||!active)return;
+      const deletion=popover.querySelector('[data-nr-table-action="delete-table"]');
+      if(action==='delete-table'&&!deletion.classList.contains('confirm-pending')){
+        deletion.classList.add('confirm-pending');deletion.textContent='Confirm Delete Table';
+        deletion.focus();return;
+      }
+      if(deletion&&action!=='delete-table')resetDeleteConfirmation();
       if(action==='insert')insertTable();
       else editTable(action);
     });
-    refresh();
+    paint();
     return popover;
+  }
+  function resetDeleteConfirmation(){
+    const btn=popover?.querySelector('[data-nr-table-action="delete-table"]');
+    if(btn){btn.classList.remove('confirm-pending');btn.textContent='Delete Table';}
   }
   function positionPopover(trigger){
     const p=ensurePopover();
@@ -137,16 +195,29 @@
     const p=ensurePopover();
     const inTable=context.kind==='mini'?!!active.cell?.closest('table'):
       !!context.editor.isActive('table');
+    resetDeleteConfirmation();
     p.querySelector('#nrTableEditActions').hidden=!inTable;
+    p.querySelector('#nrTableInsertPane').hidden=inTable;
+    p.querySelector('#nrTablePopoverTitle').textContent=inTable?'Edit Table':'Insert Table';
+    p.querySelector('#nrTablePopoverSubtitle').textContent=inTable?'Kelola baris dan kolom':'Pilih ukuran tabel';
+    p.dataset.mode=inTable?'edit':'insert';
+    if(inTable){
+      const table=context.kind==='mini'?active.cell?.closest('table'):null;
+      const hasHeader=context.kind==='mini'?!!table?.tHead:context.editor.isActive('tableHeader');
+      p.querySelector('#nrTableHeaderAction').textContent=hasHeader?'Remove Header Row':'Toggle Header Row';
+    }
     p.hidden=false;
     positionPopover(trigger);
     trigger.setAttribute('aria-expanded','true');
-    p.querySelector('#nrTableRows').focus();
+    (inTable?p.querySelector('[data-nr-table-action="row"]'):p.querySelector('[data-nr-grid-row="3"][data-nr-grid-col="3"]')).focus();
   }
-  function close(){
-    if(active?.trigger)active.trigger.setAttribute('aria-expanded','false');
+  function close(restoreFocus=false){
+    const trigger=active?.trigger;
+    if(trigger)trigger.setAttribute('aria-expanded','false');
     if(popover)popover.hidden=true;
+    resetDeleteConfirmation();
     active=null;
+    if(restoreFocus&&trigger?.isConnected)trigger.focus();
   }
   function buildHTML(rows,cols,header){
     let output='<table class="nr-editor-table" data-nr-editor-table="true" aria-label="Article Table">';
@@ -314,7 +385,7 @@
     open(trigger);
   },true);
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&popover&&!popover.hidden){event.preventDefault();close();}
+    if(event.key==='Escape'&&popover&&!popover.hidden){event.preventDefault();close(true);}
   },true);
   let scheduled=false;
   function scheduleScan(){
