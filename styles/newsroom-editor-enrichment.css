@@ -324,11 +324,11 @@ body.alt-editor-layout .nr-enrich-basic-head strong {
   color:var(--nr-ui-text,var(--nr-text,#0f172a));
 }
 body.alt-editor-layout .nr-enrich-basic-body {min-width:0}
-body.alt-editor-layout .nr-enrich-recipe-item {--nr-recipe-ai-width:112px;container-type:inline-size}
+body.alt-editor-layout .nr-enrich-recipe-item {--nr-recipe-ai-width:128px;container-type:inline-size}
 body.alt-editor-layout .nr-enrich-recipe-group {position:relative;min-width:0;margin-top:12px}
 body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate {
   box-sizing:border-box;width:var(--nr-recipe-ai-width);flex:none;
-  height:32px;min-height:32px;padding:0 6px;
+  height:32px;min-height:32px;padding:0 13px;
   font-size:12px;line-height:18px;white-space:nowrap;
 }
 body.alt-editor-layout .nr-enrich-recipe-group > .nr-enrich-section-generate {
@@ -339,8 +339,9 @@ body.alt-editor-layout .nr-enrich-recipe-ai-group:has(> .nr-enrich-section-gener
 }
 body.alt-editor-layout .nr-enrich-basic-head strong {min-width:0;overflow-wrap:anywhere}
 body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate svg {width:13px;height:13px}
-@container (max-width:220px) {
-  body.alt-editor-layout .nr-enrich-recipe-group {--nr-recipe-ai-width:32px}
+@container (max-width:240px) {
+  body.alt-editor-layout .nr-enrich-recipe-group {--nr-recipe-ai-width:36px}
+  body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate {padding-inline:0}
   body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate > span {display:none}
 }
 body.alt-editor-layout .nr-enrich-preview-row {

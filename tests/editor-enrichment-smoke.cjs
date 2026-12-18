@@ -50,13 +50,19 @@ const {mkdirSync}=require('node:fs');
         const arrowStyle=getComputedStyle(icon);
         const button=group.querySelector(':scope > .nr-enrich-section-generate:not([hidden])');
         const action=button?.getBoundingClientRect();
+        const label=button?.querySelector('span');
+        const hasLabel=Boolean(label&&getComputedStyle(label).display!=='none');
+        const aiIcon=button?.querySelector('svg')?.getBoundingClientRect();
+        const contentEnd=hasLabel?label.getBoundingClientRect().right:aiIcon?.right;
+        const sideSpace=action&&aiIcon?[aiIcon.left-action.left,action.right-contentEnd]:null;
         return {inset:summary.right-arrow.right,gap:action?arrow.left-action.right:null,
           clearance:action?action.left-title.right:null,
-          actionWidth:action?.width,arrowRight:arrow.right,arrowSize:arrowStyle.width+'×'+arrowStyle.height};
+          actionWidth:action?.width,sideSpace,hasLabel,arrowRight:arrow.right,arrowSize:arrowStyle.width+'×'+arrowStyle.height};
       });
     });
     if(layout.length!==5||layout.some(x=>Math.abs(x.inset-12)>1||(x.gap!==null&&(x.gap<7||x.clearance<7||x.actionWidth<31))||x.arrowSize!=='12px×12px'||
-      Math.abs(x.arrowRight-layout[0].arrowRight)>1)){
+      Math.abs(x.arrowRight-layout[0].arrowRight)>1||
+      (x.sideSpace&&(Math.min(...x.sideSpace)<(x.hasLabel?13:10)||Math.abs(x.sideSpace[0]-x.sideSpace[1])>1)))){
       throw Error('Recipe header alignment: '+JSON.stringify(layout));
     }
   }
