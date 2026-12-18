@@ -364,7 +364,8 @@
     // ratings, nutrition, authors or recipe steps that are absent in the article.
     function structuredLines(kind){
       const rich=document.querySelector('#tiptap-editor .tiptap-editor, #tiptap-editor [contenteditable="true"]');
-      const lines=(rich?.innerText||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+      const editorText=window.sixdeskTiptap?.getText?.({blockSeparator:'\n'});
+      const lines=(editorText??rich?.innerText??'').split(/\n/).map(x=>x.trim()).filter(Boolean);
       const heading=kind==='ingredients'
         ?/^(?:bahan(?:-bahan)?|ingredients|komposisi)\s*:?$/i
         :/^(?:cara membuat|cara memasak|langkah(?:-langkah)?(?: pembuatan)?|instructions)\s*:?$/i;
