@@ -39,6 +39,26 @@ const {mkdirSync}=require('node:fs');
   if(await recipe.locator('.nr-enrich-schema-base input[readonly]').count()!==2)
     throw Error('Recipe must display read-only @context and @type fields');
   if(!await page.locator('#nrRecipeBody').isVisible())throw Error('Enable recipe did not reveal form');
+  async function verifyRecipeHeaderAlignment(){
+    const layout=await recipe.locator('[data-recipe-item]').first().evaluate(card=>{
+      const basic=card.querySelector('.nr-enrich-basic-head button').getBoundingClientRect();
+      return [...card.querySelectorAll('.nr-enrich-recipe-group')].map(group=>{
+        const summary=group.querySelector('summary').getBoundingClientRect();
+        const title=group.querySelector('summary > span').getBoundingClientRect();
+        const arrow=group.querySelector('.nr-enrich-chevron').getBoundingClientRect();
+        const action=group.querySelector('button').getBoundingClientRect();
+        return {inset:summary.right-arrow.right,gap:arrow.left-action.right,
+          actionAlign:action.right-basic.right,clearance:action.left-title.right,
+          actionWidth:action.width,arrowRight:arrow.right};
+      });
+    });
+    if(layout.length!==5||layout.some(x=>Math.abs(x.inset-12)>1||x.gap<7||
+      Math.abs(x.actionAlign)>1||x.clearance<7||x.actionWidth<95||
+      Math.abs(x.arrowRight-layout[0].arrowRight)>1)){
+      throw Error('Recipe header alignment: '+JSON.stringify(layout));
+    }
+  }
+  await verifyRecipeHeaderAlignment();
   const chevrons=recipe.locator('.nr-enrich-details summary svg.nr-enrich-chevron');
   if(await chevrons.count()!==5)throw Error('Recipe section disclosure arrows must be Lucide icons');
   const arrowSize=await chevrons.first().evaluate(el=>{
@@ -109,7 +129,13 @@ const {mkdirSync}=require('node:fs');
   await firstRecipe.locator('.nr-enrich-basic-body [data-recipe-apply]').click();
   if((await firstRecipe.locator('[data-recipe-field="name"]').inputValue())!=='Pemerintah Mengumumkan Kebijakan Harga Energi')
     throw Error('Recipe AI Demo suggestion must apply only after Use Suggestions');
-  await firstRecipe.locator('[data-recipe-generate="rating"]').click();
+  const ratingGroup=firstRecipe.locator('.nr-enrich-recipe-group').filter({hasText:'Aggregate Rating'});
+  await ratingGroup.locator('summary').click();
+  if(await ratingGroup.locator('[data-recipe-field="ratingValue"]').isVisible())
+    throw Error('Rating section must be collapsed before checking Generate AI');
+  await ratingGroup.locator('[data-recipe-generate="rating"]').click();
+  if(!await ratingGroup.locator('[data-recipe-preview]').isVisible())
+    throw Error('Generate AI must open the collapsed section and show its preview');
   if(await firstRecipe.locator('.nr-enrich-details [data-recipe-apply]').count())
     throw Error('Recipe AI must not fabricate rating data');
   // Summary is opt-in and uses repeatable points instead of a single textarea.
@@ -181,6 +207,7 @@ const {mkdirSync}=require('node:fs');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
   if(overflow>5)throw Error('Enrichment causes horizontal mobile overflow: '+overflow);
   if(!await page.locator('#nrSummaryCard [data-generate="summary"]').isVisible())throw Error('Generate AI hidden on mobile');
+  await verifyRecipeHeaderAlignment();
   await page.screenshot({path:'artifacts/editor-enrichment-mobile.png',fullPage:true});
   if(errors.length)throw Error('Browser errors: '+errors.slice(0,4).join('; '));
   console.log('PASS: Recipe Single/Listicle, section AI preview, Summary points, FAQ opt-in, persistence, Design System, Dark Mode, mobile');

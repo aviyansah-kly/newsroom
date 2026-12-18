@@ -98,6 +98,7 @@
       basicBody.appendChild(grid);
       card.append(basicHead,basicBody);
       function detailGroup(title,fields,openByDefault=false){
+        const group=document.createElement('div');group.className='nr-enrich-recipe-group';
         const details=document.createElement('details');
         details.className='nr-enrich-details';
         const heading=document.createElement('summary');
@@ -115,13 +116,12 @@
           title==='Nutrition'?'nutrition':'author';
         generate.innerHTML='<i data-lucide="sparkles"></i><span>Generate AI</span>';
         generate.setAttribute('aria-label','Generate AI Demo for '+title);
-        details.appendChild(generate);
         const body=document.createElement('div');body.className='nr-enrich-details-body';
         const inner=document.createElement('div');inner.className='nr-enrich-field-grid';
         renderFields(fields,inner);body.appendChild(inner);
         details.appendChild(body);
         details.open=openByDefault||fields.some(([key])=>Boolean(data?.[key]));
-        card.appendChild(details);return body;
+        group.append(details,generate);card.appendChild(group);return body;
       }
       const authorBody=detailGroup('Author',[
         ['authorName','Author Name',{placeholder:'Nama penulis resep'}]
@@ -377,8 +377,9 @@
       const card=button.closest('[data-recipe-item]');
       if(!card)return;
       const kind=button.dataset.recipeGenerate;
+      const section=button.closest('.nr-enrich-recipe-group')?.querySelector('.nr-enrich-details');
       const container=kind==='details'?card.querySelector('.nr-enrich-basic-body'):
-        button.closest('.nr-enrich-details')?.querySelector('.nr-enrich-details-body');
+        section?.querySelector('.nr-enrich-details-body');
       if(!container)return;
       container.querySelector('.nr-enrich-suggestion[data-recipe-preview]')?.remove();
       const suggestions={};
@@ -416,6 +417,7 @@
         preview.appendChild(note);
       }
       container.appendChild(preview);
+      if(section)section.open=true;
     }
     function schemaRecipe(r){
       const result={'@type':'Recipe',name:r.name};

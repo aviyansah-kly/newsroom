@@ -242,17 +242,21 @@ body.alt-editor-layout #nrRecipeJSON {
 }
 /* Recipe fields that follow the historical structured-data reference. */
 body.alt-editor-layout .nr-enrich-details {
-  min-width:0;margin-top:12px;
+  min-width:0;
   border:1px solid var(--nr-ui-card-border,var(--nr-border,#e2e8f0));
   border-radius:var(--nr-radius-md,8px);
   background:var(--nr-ui-panel,var(--nr-surface,#fff));
 }
 body.alt-editor-layout .nr-enrich-details summary {
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;min-height:40px;padding:9px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr) var(--nr-recipe-ai-width) 12px;
+  align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:5px 12px;
   color:var(--nr-ui-text,var(--nr-text,#0f172a));
   font-size:13px;font-weight:700;cursor:pointer;list-style:none;
 }
+body.alt-editor-layout .nr-enrich-details summary > span {
+  min-width:0;line-height:16px;overflow-wrap:anywhere;
+}
+body.alt-editor-layout .nr-enrich-details summary > .nr-enrich-chevron {grid-column:3}
 body.alt-editor-layout .nr-enrich-details summary::-webkit-details-marker{display:none}
 body.alt-editor-layout .nr-enrich-details summary .nr-enrich-chevron {
   display:block;width:12px;height:12px;flex:0 0 12px;
@@ -317,18 +321,18 @@ body.alt-editor-layout .nr-enrich-basic-head strong {
   color:var(--nr-ui-text,var(--nr-text,#0f172a));
 }
 body.alt-editor-layout .nr-enrich-basic-body {min-width:0}
-body.alt-editor-layout .nr-enrich-details {position:relative}
-body.alt-editor-layout .nr-enrich-details summary {
-  padding-right:158px;
-}
+body.alt-editor-layout .nr-enrich-recipe-item {--nr-recipe-ai-width:104px}
+body.alt-editor-layout .nr-enrich-recipe-group {position:relative;min-width:0;margin-top:12px}
 body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate {
-  position:absolute;top:4px;right:34px;z-index:1;
-  width:auto;height:32px;min-height:32px;padding:0 8px;
-  font-size:12px;line-height:18px;
+  box-sizing:border-box;width:var(--nr-recipe-ai-width);flex:none;
+  height:32px;min-height:32px;padding:0 6px;
+  font-size:12px;line-height:18px;white-space:nowrap;
 }
-body.alt-editor-layout .nr-editor-enrichment .nr-enrich-basic-head .nr-enrich-section-generate{
-  position:static;
+body.alt-editor-layout .nr-enrich-recipe-group > .nr-enrich-section-generate {
+  position:absolute;inset-block-start:7px;inset-inline-end:33px;z-index:1;
 }
+body.alt-editor-layout .nr-enrich-basic-head {padding-inline:13px 33px}
+body.alt-editor-layout .nr-enrich-basic-head strong {min-width:0;overflow-wrap:anywhere}
 body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate svg {width:13px;height:13px}
 body.alt-editor-layout .nr-enrich-preview-row {
   white-space:pre-wrap;overflow-wrap:anywhere;
@@ -339,11 +343,4 @@ body.alt-editor-layout .nr-enrich-preview-row:first-of-type{border-top:0}
 body.alt-editor-layout .nr-enrich-details summary:focus-visible{
   outline:2px solid var(--nr-ui-focus,var(--nr-blue,#2563eb));
   outline-offset:-2px;
-}
-@media(max-width:500px){
-  body.alt-editor-layout .nr-enrich-details summary {padding-right:151px}
-  body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate {
-    right:30px;padding:0 6px;
-  }
-  body.alt-editor-layout .nr-enrich-basic-head{flex-wrap:wrap}
 }
