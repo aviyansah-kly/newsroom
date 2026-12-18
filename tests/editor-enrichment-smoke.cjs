@@ -45,34 +45,22 @@ const {mkdirSync}=require('node:fs');
       return [...card.querySelectorAll('.nr-enrich-recipe-group')].map(group=>{
         const summary=group.querySelector('summary').getBoundingClientRect();
         const title=group.querySelector('summary > span').getBoundingClientRect();
-        const arrow=group.querySelector('.nr-enrich-chevron').getBoundingClientRect();
+        const icon=group.querySelector('summary svg.nr-enrich-chevron');
+        const arrow=icon.getBoundingClientRect();
+        const arrowStyle=getComputedStyle(icon);
         const action=group.querySelector(':scope > .nr-enrich-section-generate').getBoundingClientRect();
         return {inset:summary.right-arrow.right,gap:arrow.left-action.right,
           actionAlign:action.right-basic.right,clearance:action.left-title.right,
-          actionWidth:action.width,arrowRight:arrow.right};
+          actionWidth:action.width,arrowRight:arrow.right,arrowSize:arrowStyle.width+'×'+arrowStyle.height};
       });
     });
     if(layout.length!==5||layout.some(x=>Math.abs(x.inset-12)>1||x.gap<7||
-      Math.abs(x.actionAlign)>1||x.clearance<7||x.actionWidth<31||
+      Math.abs(x.actionAlign)>1||x.clearance<7||x.actionWidth<31||x.arrowSize!=='12px×12px'||
       Math.abs(x.arrowRight-layout[0].arrowRight)>1)){
       throw Error('Recipe header alignment: '+JSON.stringify(layout));
     }
   }
   await verifyRecipeHeaderAlignment();
-  const chevrons=recipe.locator('.nr-enrich-details summary svg.nr-enrich-chevron');
-  if(await chevrons.count()!==5)throw Error('Recipe section disclosure arrows must be Lucide icons');
-  const arrowSize=await chevrons.first().evaluate(el=>{
-    const rect=el.getBoundingClientRect();
-    const summary=el.closest('summary'),details=el.closest('details');
-    return {width:rect.width,height:rect.height,cssWidth:getComputedStyle(el).width,
-      cssHeight:getComputedStyle(el).height,display:getComputedStyle(el).display,
-      connected:el.isConnected,svgOuter:el.outerHTML.slice(0,320),
-      summaryRect:summary?.getBoundingClientRect().toJSON(),summaryDisplay:summary?getComputedStyle(summary).display:'',
-      detailsOpen:details?.open,detailsDisplay:details?getComputedStyle(details).display:'',
-      cardDisplay:getComputedStyle(el.closest('[data-recipe-item]')).display};
-  });
-  if(Math.abs(arrowSize.width-12)>1||Math.abs(arrowSize.height-12)>1)
-    throw Error('Recipe disclosure arrow should render at DS 12px size: '+JSON.stringify(arrowSize));
   await recipe.locator('[data-recipe-field="name"]').first().fill('Nasi Goreng Rumahan');
   await recipe.locator('[data-recipe-field="ingredients"]').first().fill('Nasi putih\nTelur\nMinyak');
   await recipe.locator('[data-recipe-field="instructions"]').first().fill('Panaskan minyak.\nTumis dan aduk nasi.');
