@@ -195,11 +195,13 @@ const {mkdirSync}=require('node:fs');
   const color=await page.locator('#nrSummaryCard').evaluate(el=>getComputedStyle(el).backgroundColor);
   if(color==='rgb(255, 255, 255)')throw Error('Enrichment card remains white in dark mode');
   await page.screenshot({path:'artifacts/editor-enrichment-dark.png',fullPage:true});
+  await recipe.locator('[data-recipe-mode="single"]').click();
   await page.setViewportSize({width:390,height:800});
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
   if(overflow>5)throw Error('Enrichment causes horizontal mobile overflow: '+overflow);
   if(!await page.locator('#nrSummaryCard [data-generate="summary"]').isVisible())throw Error('AI Suggestions hidden on mobile');
-  await recipe.locator('[data-recipe-mode="single"]').click();
+  if(await recipe.locator('[data-recipe-generate]:visible').count()!==2)
+    throw Error('Single Recipe must keep its two AI Suggestions controls on mobile');
   await verifyRecipeHeaderAlignment();
   await page.screenshot({path:'artifacts/editor-enrichment-mobile.png',fullPage:true});
   if(errors.length)throw Error('Browser errors: '+errors.slice(0,4).join('; '));
