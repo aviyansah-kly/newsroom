@@ -41,26 +41,45 @@ const {mkdirSync}=require('node:fs');
   if(!await page.locator('#nrRecipeBody').isVisible())throw Error('Enable recipe did not reveal form');
   async function verifyRecipeHeaderAlignment(){
     const layout=await recipe.locator('[data-recipe-item]').first().evaluate(card=>{
-      const basic=card.querySelector('.nr-enrich-basic-head button').getBoundingClientRect();
+
       return [...card.querySelectorAll('.nr-enrich-recipe-group')].map(group=>{
         const summary=group.querySelector('summary').getBoundingClientRect();
         const title=group.querySelector('summary > span').getBoundingClientRect();
         const icon=group.querySelector('summary svg.nr-enrich-chevron');
         const arrow=icon.getBoundingClientRect();
         const arrowStyle=getComputedStyle(icon);
-        const action=group.querySelector(':scope > .nr-enrich-section-generate').getBoundingClientRect();
-        return {inset:summary.right-arrow.right,gap:arrow.left-action.right,
-          actionAlign:action.right-basic.right,clearance:action.left-title.right,
-          actionWidth:action.width,arrowRight:arrow.right,arrowSize:arrowStyle.width+'×'+arrowStyle.height};
+        const button=group.querySelector(':scope > .nr-enrich-section-generate:not([hidden])');
+        const action=button?.getBoundingClientRect();
+        return {inset:summary.right-arrow.right,gap:action?arrow.left-action.right:null,
+          clearance:action?action.left-title.right:null,
+          actionWidth:action?.width,arrowRight:arrow.right,arrowSize:arrowStyle.width+'×'+arrowStyle.height};
       });
     });
-    if(layout.length!==5||layout.some(x=>Math.abs(x.inset-12)>1||x.gap<7||
-      Math.abs(x.actionAlign)>1||x.clearance<7||x.actionWidth<31||x.arrowSize!=='12px×12px'||
+    if(layout.length!==5||layout.some(x=>Math.abs(x.inset-12)>1||(x.gap!==null&&(x.gap<7||x.clearance<7||x.actionWidth<31))||x.arrowSize!=='12px×12px'||
       Math.abs(x.arrowRight-layout[0].arrowRight)>1)){
       throw Error('Recipe header alignment: '+JSON.stringify(layout));
     }
   }
   await verifyRecipeHeaderAlignment();
+  const firstRecipe=recipe.locator('[data-recipe-item]').first();
+  if(await firstRecipe.locator('[data-recipe-generate]').count()!==2)
+    throw Error('Keep AI Suggestions only for ingredients and instructions');
+  if((await firstRecipe.locator('[data-recipe-generate="ingredients"]').innerText()).trim()!=='AI Suggestions')
+    throw Error('Recipe action must use the existing Newsroom wording');
+  const rich=page.locator('#tiptap-editor .tiptap-editor, #tiptap-editor [contenteditable="true"]').first();
+  await rich.evaluate(el=>{el.innerHTML='<p>Bahan</p><p>Telur</p><p>Cara Membuat</p><p>Kocok telur.</p>';});
+  const ingredientAction=firstRecipe.locator('[data-recipe-generate="ingredients"]');
+  const ingredientField=firstRecipe.locator('[data-recipe-field="ingredients"]');
+  await firstRecipe.locator('summary').filter({hasText:'Recipe Ingredients'}).click();
+  await ingredientAction.click();
+  const ingredientPreview=firstRecipe.locator('[data-recipe-preview]');
+  if(!await ingredientPreview.isVisible()||!(await ingredientPreview.innerText()).includes('Telur')||await ingredientField.inputValue())
+    throw Error('Opening a suggestion must show article-sourced text without applying it');
+  await ingredientPreview.locator('[data-recipe-apply]').click();
+  if(await ingredientField.inputValue()!=='Telur')throw Error('Reviewed suggestion did not apply');
+  await ingredientAction.click();
+  if(await ingredientPreview.locator('[data-recipe-apply]').count()||await ingredientField.inputValue()!=='Telur')
+    throw Error('AI must not replace an existing recipe entry');
   await recipe.locator('[data-recipe-field="name"]').first().fill('Nasi Goreng Rumahan');
   await recipe.locator('[data-recipe-field="ingredients"]').first().fill('Nasi putih\nTelur\nMinyak');
   await recipe.locator('[data-recipe-field="instructions"]').first().fill('Panaskan minyak.\nTumis dan aduk nasi.');
@@ -104,28 +123,10 @@ const {mkdirSync}=require('node:fs');
   // still has its original demo content after boot/autosave.
   await page.locator('#title').fill('Pemerintah Mengumumkan Kebijakan Harga Energi');
   await page.locator('#dek').fill('Pemerintah menjelaskan kebijakan terbaru mengenai harga energi dan menegaskan bahwa redaksi perlu memverifikasi detail informasi sebelum tayang.');
-  // Recipe section Generate AI is isolated, source-grounded and requires editor acceptance.
-  const firstRecipe=recipe.locator('[data-recipe-item]').first();
-  if(await firstRecipe.locator('[data-recipe-generate]').count()!==6)
-    throw Error('Recipe Details and each collapsible section require a Generate AI action');
-  await firstRecipe.locator('[data-recipe-generate="details"]').click();
-  if(!await firstRecipe.locator('.nr-enrich-basic-body [data-recipe-preview]').isVisible())
-    throw Error('Recipe Details must display a reviewable AI Demo preview');
-  const originalName=await firstRecipe.locator('[data-recipe-field="name"]').inputValue();
-  if(originalName!=='Nasi Goreng Rumahan')
-    throw Error('Recipe AI must not overwrite existing editor input before acceptance');
-  await firstRecipe.locator('.nr-enrich-basic-body [data-recipe-apply]').click();
-  if((await firstRecipe.locator('[data-recipe-field="name"]').inputValue())!=='Pemerintah Mengumumkan Kebijakan Harga Energi')
-    throw Error('Recipe AI Demo suggestion must apply only after Use Suggestions');
-  const ratingGroup=firstRecipe.locator('.nr-enrich-recipe-group').filter({hasText:'Aggregate Rating'});
-  await ratingGroup.locator('summary').click();
-  if(await ratingGroup.locator('[data-recipe-field="ratingValue"]').isVisible())
-    throw Error('Rating section must be collapsed before checking Generate AI');
-  await ratingGroup.locator('[data-recipe-generate="rating"]').click();
-  if(!await ratingGroup.locator('[data-recipe-preview]').isVisible())
-    throw Error('Generate AI must open the collapsed section and show its preview');
-  if(await firstRecipe.locator('.nr-enrich-details [data-recipe-apply]').count())
-    throw Error('Recipe AI must not fabricate rating data');
+  if(await recipe.locator('[data-recipe-generate]:visible').count())
+    throw Error('Article-wide suggestions must be hidden in Listicle mode');
+  if(!await recipe.locator('#nrRecipeListicleNote').isVisible())
+    throw Error('Listicle must explain manual entry per recipe');
   // Summary is opt-in and uses repeatable points instead of a single textarea.
   await summary.locator('#nrSummaryEnabled').check();
   if(!await summary.locator('#nrSummaryBody').isVisible())
@@ -194,7 +195,8 @@ const {mkdirSync}=require('node:fs');
   await page.setViewportSize({width:390,height:800});
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
   if(overflow>5)throw Error('Enrichment causes horizontal mobile overflow: '+overflow);
-  if(!await page.locator('#nrSummaryCard [data-generate="summary"]').isVisible())throw Error('Generate AI hidden on mobile');
+  if(!await page.locator('#nrSummaryCard [data-generate="summary"]').isVisible())throw Error('AI Suggestions hidden on mobile');
+  await recipe.locator('[data-recipe-mode="single"]').click();
   await verifyRecipeHeaderAlignment();
   await page.screenshot({path:'artifacts/editor-enrichment-mobile.png',fullPage:true});
   if(errors.length)throw Error('Browser errors: '+errors.slice(0,4).join('; '));

@@ -17,22 +17,25 @@
         '<div class="nr-enrich-head"><div class="nr-enrich-heading"><span class="nr-enrich-heading-icon"><i data-lucide="chef-hat"></i></span><div><h2>Recipe Schema</h2><p>Structured data untuk artikel resep.</p></div></div>'+
           '<label class="nr-enrich-enable"><input type="checkbox" id="nrRecipeEnabled"><span>Enable</span></label></div>'+
         '<div class="nr-enrich-body" id="nrRecipeBody" hidden>'+
-          '<div class="nr-enrich-toolbar"><div class="nr-enrich-modes" role="group" aria-label="Recipe Mode"><button type="button" class="nr-btn is-selected" data-recipe-mode="single" aria-pressed="true">Single</button><button type="button" class="nr-btn" data-recipe-mode="listicle" aria-pressed="false">Listicle</button></div><span class="nr-enrich-type">schema.org/Recipe</span><button type="button" class="nr-btn nr-btn-primary" id="nrRecipeGenerate"><i data-lucide="braces"></i><span>Generate Schema</span></button></div>'+
+          '<div class="nr-enrich-toolbar"><div class="nr-enrich-modes" role="group" aria-label="Recipe Mode"><button type="button" class="nr-btn is-selected" data-recipe-mode="single" aria-pressed="true">Single</button><button type="button" class="nr-btn" data-recipe-mode="listicle" aria-pressed="false">Listicle</button></div><span class="nr-enrich-type">schema.org/Recipe</span></div>'+
           '<div class="nr-enrich-schema-base"><label class="nr-enrich-field"><span>@context</span><input type="text" value="https://schema.org" readonly aria-label="Schema Context"></label><label class="nr-enrich-field"><span>@type</span><input type="text" value="Recipe" readonly aria-label="Schema Type"></label></div>'+
+          '<p class="nr-enrich-assist">* Required for this preview. AI suggestions use the article text and never replace your entries.</p>'+
+          '<p class="nr-enrich-assist" id="nrRecipeListicleNote" hidden>Enter each recipe separately so ingredients and steps do not get mixed.</p>'+
           '<div id="nrRecipeItems" class="nr-enrich-items"></div>'+
           '<button type="button" id="nrAddRecipe" class="nr-btn nr-enrich-add" hidden><i data-lucide="plus"></i><span>Add Recipe</span></button>'+
+          '<div class="nr-enrich-toolbar nr-enrich-recipe-footer"><button type="button" class="nr-btn nr-btn-primary" id="nrRecipeGenerate"><i data-lucide="braces"></i><span>Generate Schema</span></button></div>'+
           '<div class="nr-enrich-output" id="nrRecipeOutput" hidden><div class="nr-enrich-output-head"><strong>JSON-LD Preview</strong><button class="nr-btn" type="button" id="nrRecipeCopy"><i data-lucide="copy"></i><span>Copy</span></button></div><pre id="nrRecipeJSON" tabindex="0"></pre></div>'+
           '<div class="nr-enrich-notice" id="nrRecipeFeedback" role="status" aria-live="polite">Schema is not published from this prototype.</div>'+
         '</div>'+
       '</section>'+
       '<section class="nr-enrich-card" id="nrSummaryCard">'+
         '<div class="nr-enrich-head"><div class="nr-enrich-heading"><span class="nr-enrich-heading-icon"><i data-lucide="file-text"></i></span><div><h2>Summary <span class="nr-enrich-optional">Optional</span></h2><p>Ringkasan artikel dalam poin-poin.</p></div></div><label class="nr-enrich-enable"><input type="checkbox" id="nrSummaryEnabled" aria-controls="nrSummaryBody"><span>Enable</span></label></div>'+
-        '<div class="nr-enrich-body" id="nrSummaryBody" hidden><div class="nr-enrich-toolbar"><span class="nr-enrich-type">Poin ringkasan artikel</span><button type="button" class="nr-btn nr-enrich-ai" data-generate="summary"><i data-lucide="sparkles"></i><span>Generate AI</span></button></div><div id="nrSummaryItems" class="nr-enrich-point-list"></div><button type="button" class="nr-btn nr-enrich-add" id="nrSummaryAdd"><i data-lucide="plus"></i><span>Add Point</span></button><div class="nr-enrich-suggestion" id="nrSummarySuggestion" hidden><div class="nr-enrich-suggest-head"><strong>AI Demo Suggestion</strong><button type="button" class="nr-btn" id="nrSummaryApply">Use Suggestions</button></div><div id="nrSummaryDraft" class="nr-enrich-point-preview"></div></div><p class="nr-enrich-assist">Demo AI mengambil poin dari artikel. Periksa saran sebelum digunakan.</p><span class="nr-enrich-live" id="nrSummaryFeedback" role="status" aria-live="polite"></span></div>'+
+        '<div class="nr-enrich-body" id="nrSummaryBody" hidden><div class="nr-enrich-toolbar"><span class="nr-enrich-type">Poin ringkasan artikel</span><button type="button" class="nr-btn nr-enrich-ai" data-generate="summary"><i data-lucide="sparkles"></i><span>AI Suggestions</span></button></div><div id="nrSummaryItems" class="nr-enrich-point-list"></div><button type="button" class="nr-btn nr-enrich-add" id="nrSummaryAdd"><i data-lucide="plus"></i><span>Add Point</span></button><div class="nr-enrich-suggestion" id="nrSummarySuggestion" hidden><div class="nr-enrich-suggest-head"><strong>Review AI Suggestions</strong><button type="button" class="nr-btn" id="nrSummaryApply">Use Suggestions</button></div><div id="nrSummaryDraft" class="nr-enrich-point-preview"></div></div><p class="nr-enrich-assist">Demo AI mengambil poin dari artikel. Periksa saran sebelum digunakan.</p><span class="nr-enrich-live" id="nrSummaryFeedback" role="status" aria-live="polite"></span></div>'+
       '</section>'+
       '<section class="nr-enrich-card" id="nrFaqCard">'+
         '<div class="nr-enrich-head"><div class="nr-enrich-heading"><span class="nr-enrich-heading-icon"><i data-lucide="messages-square"></i></span><div><h2>FAQ <span class="nr-enrich-optional">Optional</span></h2><p>Pertanyaan dan jawaban untuk pembaca.</p></div></div><label class="nr-enrich-enable"><input type="checkbox" id="nrFaqEnabled" aria-controls="nrFaqBody"><span>Enable</span></label></div>'+
-        '<div class="nr-enrich-body" id="nrFaqBody" hidden><div class="nr-enrich-toolbar"><span class="nr-enrich-type">Question &amp; Answer</span><button type="button" class="nr-btn nr-enrich-ai" data-generate="faq"><i data-lucide="sparkles"></i><span>Generate AI</span></button></div><div id="nrFaqItems" class="nr-enrich-faq-list"></div><button type="button" id="nrFaqAdd" class="nr-btn nr-enrich-add"><i data-lucide="plus"></i><span>Add Question</span></button>'+
-          '<div class="nr-enrich-suggestion" id="nrFaqSuggestion" hidden><div class="nr-enrich-suggest-head"><strong>AI Demo Suggestion</strong><button type="button" class="nr-btn" id="nrFaqApply">Use Suggestions</button></div><div id="nrFaqDraft"></div></div>'+
+        '<div class="nr-enrich-body" id="nrFaqBody" hidden><div class="nr-enrich-toolbar"><span class="nr-enrich-type">Question &amp; Answer</span><button type="button" class="nr-btn nr-enrich-ai" data-generate="faq"><i data-lucide="sparkles"></i><span>AI Suggestions</span></button></div><div id="nrFaqItems" class="nr-enrich-faq-list"></div><button type="button" id="nrFaqAdd" class="nr-btn nr-enrich-add"><i data-lucide="plus"></i><span>Add Question</span></button>'+
+          '<div class="nr-enrich-suggestion" id="nrFaqSuggestion" hidden><div class="nr-enrich-suggest-head"><strong>Review AI Suggestions</strong><button type="button" class="nr-btn" id="nrFaqApply">Use Suggestions</button></div><div id="nrFaqDraft"></div></div>'+
           '<p class="nr-enrich-assist">FAQ bersifat opsional. Tinjau semua jawaban sebelum digunakan.</p><span class="nr-enrich-live" id="nrFaqFeedback" role="status" aria-live="polite"></span></div>'+
       '</section>';
     paper.appendChild(root);
@@ -68,7 +71,7 @@
       const remove=document.createElement('button');remove.type='button';remove.className='nr-btn nr-enrich-remove';remove.dataset.removeRecipe='';remove.textContent='Remove';header.appendChild(remove);card.appendChild(header);
       const grid=document.createElement('div');grid.className='nr-enrich-field-grid';
       const defs=[
-        ['name','Name',{placeholder:'Nama resep'}],['image','Image URL',{type:'url',placeholder:'https://…'}],
+        ['name','Recipe Name *',{placeholder:'Nama resep'}],['image','Image URL',{type:'url',placeholder:'https://…'}],
         ['category','Recipe Category',{placeholder:'Main course, dessert, dll.'}],['cuisine','Recipe Cuisine',{placeholder:'Indonesian'}],
         ['keywords','Keywords',{placeholder:'Pisahkan dengan koma'}],['yield','Recipe Yield',{placeholder:'4 porsi'}],
         ['datePublished','Date Published',{type:'date'}],
@@ -89,17 +92,11 @@
       const basicHead=document.createElement('div');
       basicHead.className='nr-enrich-basic-head';
       const basicTitle=document.createElement('strong');basicTitle.textContent='Recipe Details';
-      const basicGenerate=document.createElement('button');basicGenerate.type='button';
-      basicGenerate.className='nr-btn nr-enrich-ai nr-enrich-section-generate';
-      basicGenerate.dataset.recipeGenerate='details';
-      basicGenerate.setAttribute('aria-label','Generate AI Demo for Recipe Details');
-      basicGenerate.title='Generate AI';
-      basicGenerate.innerHTML='<i data-lucide="sparkles"></i><span>Generate AI</span>';
-      basicHead.append(basicTitle,basicGenerate);
+      basicHead.appendChild(basicTitle);
       const basicBody=document.createElement('div');basicBody.className='nr-enrich-basic-body';
       basicBody.appendChild(grid);
       card.append(basicHead,basicBody);
-      function detailGroup(title,fields,openByDefault=false){
+      function detailGroup(title,fields,openByDefault=false,aiKind=''){
         const group=document.createElement('div');group.className='nr-enrich-recipe-group';
         const details=document.createElement('details');
         details.className='nr-enrich-details';
@@ -111,44 +108,28 @@
         chevron.setAttribute('aria-hidden','true');
         heading.append(headingText,chevron);
         details.appendChild(heading);
-        const generate=document.createElement('button');generate.type='button';
-        generate.className='nr-btn nr-enrich-ai nr-enrich-section-generate';
-        generate.dataset.recipeGenerate=title==='Recipe Ingredients'?'ingredients':
-          title==='Recipe Instructions'?'instructions':title==='Aggregate Rating'?'rating':
-          title==='Nutrition'?'nutrition':'author';
-        generate.innerHTML='<i data-lucide="sparkles"></i><span>Generate AI</span>';
-        generate.setAttribute('aria-label','Generate AI Demo for '+title);
-        generate.title='Generate AI';
         const body=document.createElement('div');body.className='nr-enrich-details-body';
         const inner=document.createElement('div');inner.className='nr-enrich-field-grid';
         renderFields(fields,inner);body.appendChild(inner);
         details.appendChild(body);
         details.open=openByDefault||fields.some(([key])=>Boolean(data?.[key]));
-        group.append(details,generate);card.appendChild(group);return body;
+        group.appendChild(details);
+        if(aiKind){
+          group.classList.add('nr-enrich-recipe-ai-group');
+          const generate=document.createElement('button');generate.type='button';
+          generate.className='nr-btn nr-enrich-ai nr-enrich-section-generate';
+          generate.dataset.recipeGenerate=aiKind;
+          generate.hidden=recipeMode!=='single';
+          generate.innerHTML='<i data-lucide="sparkles"></i><span>AI Suggestions</span>';
+          generate.setAttribute('aria-label','AI Suggestions: '+title);
+          generate.title='AI Suggestions';
+          group.appendChild(generate);
+        }
+        card.appendChild(group);return body;
       }
-      const authorBody=detailGroup('Author',[
-        ['authorName','Author Name',{placeholder:'Nama penulis resep'}]
-      ]);
-      const authorNote=document.createElement('p');authorNote.className='nr-enrich-group-note';
-      authorNote.textContent='@type: Person';authorBody.prepend(authorNote);
-      const ratingBody=detailGroup('Aggregate Rating',[
-        ['ratingValue','Rating Value',{type:'number',placeholder:'4.5'}],
-        ['reviewCount','Review Count',{type:'number',placeholder:'12'}],
-        ['bestRating','Best Rating',{type:'number',placeholder:'5'}],
-        ['worstRating','Worst Rating',{type:'number',placeholder:'1'}]
-      ]);
-      const ratingNote=document.createElement('p');ratingNote.className='nr-enrich-group-note';
-      ratingNote.textContent='@type: AggregateRating. Isi hanya rating yang telah diverifikasi.';ratingBody.prepend(ratingNote);
-      const nutritionBody=detailGroup('Nutrition',[
-        ['servingSize','Serving Size',{placeholder:'1 porsi'}],
-        ['calories','Calories',{placeholder:'200 calories'}],
-        ['fatContent','Fat Content',{placeholder:'10 g'}]
-      ]);
-      const nutritionNote=document.createElement('p');nutritionNote.className='nr-enrich-group-note';
-      nutritionNote.textContent='@type: NutritionInformation';nutritionBody.prepend(nutritionNote);
       const ingredientsBody=detailGroup('Recipe Ingredients',[
-        ['ingredients','Ingredients (One Per Line)',{multiline:true,placeholder:'Satu bahan per baris (atau tambahkan per item di bawah)'}]
-      ],true);
+        ['ingredients','Ingredients * (One Per Line)',{multiline:true,placeholder:'Satu bahan per baris (atau tambahkan per item di bawah)'}]
+      ],true,'ingredients');
       const ingredientList=document.createElement('div');
       ingredientList.className='nr-enrich-ingredient-list';ingredientList.dataset.ingredientList='';
       ingredientsBody.appendChild(ingredientList);
@@ -158,8 +139,28 @@
       ingredientAdd.dataset.addIngredient='';ingredientAdd.textContent='Add Ingredient';
       ingredientsBody.appendChild(ingredientAdd);
       detailGroup('Recipe Instructions',[
-        ['instructions','Instructions (One Step Per Line)',{multiline:true,placeholder:'Satu langkah per baris'}]
-      ],true);
+        ['instructions','Instructions * (One Step Per Line)',{multiline:true,placeholder:'Satu langkah per baris'}]
+      ],true,'instructions');
+      const authorBody=detailGroup('Author',[
+        ['authorName','Author Name',{placeholder:'Nama penulis resep'}]
+      ]);
+      const authorNote=document.createElement('p');authorNote.className='nr-enrich-group-note';
+      authorNote.textContent='Optional. Isi nama penulis resep sesuai sumber.';authorBody.prepend(authorNote);
+      const ratingBody=detailGroup('Aggregate Rating',[
+        ['ratingValue','Rating Value',{type:'number',placeholder:'4.5'}],
+        ['reviewCount','Review Count',{type:'number',placeholder:'12'}],
+        ['bestRating','Best Rating',{type:'number',placeholder:'5'}],
+        ['worstRating','Worst Rating',{type:'number',placeholder:'1'}]
+      ]);
+      const ratingNote=document.createElement('p');ratingNote.className='nr-enrich-group-note';
+      ratingNote.textContent='Optional. Isi hanya rating dan jumlah ulasan yang terverifikasi.';ratingBody.prepend(ratingNote);
+      const nutritionBody=detailGroup('Nutrition',[
+        ['servingSize','Serving Size',{placeholder:'1 porsi'}],
+        ['calories','Calories',{placeholder:'200 calories'}],
+        ['fatContent','Fat Content',{placeholder:'10 g'}]
+      ]);
+      const nutritionNote=document.createElement('p');nutritionNote.className='nr-enrich-group-note';
+      nutritionNote.textContent='Optional. Isi hanya jika informasi gizi terverifikasi.';nutritionBody.prepend(nutritionNote);
       q('#nrRecipeItems').appendChild(card);
       icons(card);
       updateRecipeLabels();return card;
@@ -175,8 +176,11 @@
       row.append(input,remove);list.appendChild(row);return input;
     }
     function updateRecipeLabels(){
+      q('#nrRecipeListicleNote').hidden=recipeMode!=='listicle';
       const items=qa('[data-recipe-item]');
       items.forEach((card,i)=>{
+        card.querySelectorAll('[data-recipe-generate]').forEach(button=>{button.hidden=recipeMode!=='single';});
+        if(recipeMode!=='single')card.querySelectorAll('[data-recipe-preview]').forEach(panel=>panel.remove());
         card.querySelector('.nr-enrich-recipe-name').textContent=recipeMode==='single'?'Recipe':'Recipe '+(i+1);
         card.querySelector('[data-remove-recipe]').hidden=recipeMode==='single' || items.length===1;
       });
@@ -323,12 +327,13 @@
         const card=button.closest('[data-recipe-item]');
         const fields=panel?.recipeSuggestions||{};
         if(!card||!Object.keys(fields).length)return;
+        let applied=false;
         for(const [fieldName,value] of Object.entries(fields)){
           const input=card.querySelector('[data-recipe-field="'+fieldName+'"]');
-          if(input)input.value=value;
+          if(input&&!input.value.trim()&&!(fieldName==='ingredients'&&[...card.querySelectorAll('[data-recipe-ingredient]')].some(row=>row.value.trim()))){input.value=value;applied=true;}
         }
         panel.hidden=true;save();q('#nrRecipeOutput').hidden=true;
-        q('#nrRecipeFeedback').textContent='AI Demo suggestions applied. Check recipe facts before use.';
+        q('#nrRecipeFeedback').textContent=applied?'Saran demo ditambahkan. Periksa sebelum digunakan.':'Isian yang sudah ada tidak diubah.';
         return;
       }
       if(button.id==='nrRecipeGenerate'){generateRecipe();return;}
@@ -366,7 +371,7 @@
       const stop=/^(?:bahan(?:-bahan)?|ingredients|komposisi|cara membuat|cara memasak|langkah(?:-langkah)?(?: pembuatan)?|instructions|tips|nutrition|informasi gizi)\s*:?$/i;
       const picked=[];let inside=false;
       for(const line of lines){
-        if(heading.test(line)){inside=true;continue;}
+        if(heading.test(line)){if(inside)break;inside=true;continue;}
         if(!inside)continue;
         if(stop.test(line))break;
         const clean=line.replace(/^(?:[-•*]|\d+[.)])\s*/,'').trim();
@@ -376,34 +381,29 @@
       return picked;
     }
     function suggestRecipeSection(button){
-      if(!q('#nrRecipeEnabled').checked)return;
+      if(!q('#nrRecipeEnabled').checked||recipeMode!=='single')return;
       const card=button.closest('[data-recipe-item]');
       if(!card)return;
       const kind=button.dataset.recipeGenerate;
       const section=button.closest('.nr-enrich-recipe-group')?.querySelector('.nr-enrich-details');
-      const container=kind==='details'?card.querySelector('.nr-enrich-basic-body'):
-        section?.querySelector('.nr-enrich-details-body');
+      const container=section?.querySelector('.nr-enrich-details-body');
       if(!container)return;
       container.querySelector('.nr-enrich-suggestion[data-recipe-preview]')?.remove();
       const suggestions={};
-      if(kind==='details'){
-        if(docTitle())suggestions.name=docTitle();
-        if(docDek())suggestions.description=docDek();
-      }else if(kind==='ingredients'||kind==='instructions'){
-        const lines=structuredLines(kind);
-        if(lines.length)suggestions[kind]=lines.join('\n');
-      }
+      const input=card.querySelector('[data-recipe-field="'+kind+'"]');
+      const filled=Boolean(input?.value.trim()||(kind==='ingredients'&&[...card.querySelectorAll('[data-recipe-ingredient]')].some(row=>row.value.trim())));
+      const lines=filled?[]:structuredLines(kind);
+      if(lines.length)suggestions[kind]=lines.join('\n');
       const preview=document.createElement('div');
       preview.className='nr-enrich-suggestion';preview.dataset.recipePreview='';
       const header=document.createElement('div');header.className='nr-enrich-suggest-head';
-      const heading=document.createElement('strong');heading.textContent='AI Demo Suggestion';
+      const heading=document.createElement('strong');heading.textContent='Review AI Suggestions (Demo)';
       header.appendChild(heading);preview.appendChild(header);
       const keys=Object.keys(suggestions);
       if(keys.length){
         for(const key of keys){
           const p=document.createElement('p');p.className='nr-enrich-preview-row';
-          p.textContent=(key==='name'?'Name':key==='description'?'Description':
-            key==='ingredients'?'Recipe Ingredients':'Recipe Instructions')+': '+suggestions[key];
+          p.textContent=suggestions[key];
           preview.appendChild(p);
         }
         const apply=document.createElement('button');apply.type='button';
@@ -412,11 +412,9 @@
         preview.recipeSuggestions=suggestions;
       }else{
         const note=document.createElement('p');
-        note.textContent=kind==='author'?'Nama penulis tidak dapat dipastikan dari artikel. Isi manual.':
-          kind==='rating'?'Rating dan jumlah ulasan harus berasal dari data terverifikasi. Isi manual.':
-          kind==='nutrition'?'Informasi gizi memerlukan data terverifikasi. Isi manual.':
-          'Tidak ditemukan informasi '+(kind==='ingredients'?'bahan':'langkah resep')+
-          ' yang terstruktur dalam artikel. Isi manual.';
+        note.textContent=filled?'Bagian ini sudah terisi. Isian editor tidak diubah.':
+          'Tidak ditemukan bagian '+(kind==='ingredients'?'Bahan':'Cara Membuat')+
+          ' di artikel. Isi manual atau tambahkan bagian tersebut di artikel.';
         preview.appendChild(note);
       }
       container.appendChild(preview);
@@ -479,7 +477,7 @@
       if(!q('#nrSummaryEnabled').checked)return;
       const source=(docDek()+' '+excerpt()).replace(/\s+/g,' ').trim();
       if(source.length<25){
-        q('#nrSummaryFeedback').textContent='Isi Short Desc atau konten artikel sebelum Generate AI.';
+        q('#nrSummaryFeedback').textContent='Isi Short Desc atau konten artikel sebelum AI Suggestions.';
         q('#nrSummarySuggestion').hidden=true;return;
       }
       // Extract available sentences verbatim; do not invent facts or overwrite existing points.
@@ -497,7 +495,7 @@
     function suggestFAQ(){
       const title=docTitle(),dek=docDek(),content=excerpt();
       if(!title || (dek||content).length<25){
-        q('#nrFaqFeedback').textContent='Isi judul dan Short Desc atau konten artikel sebelum Generate AI.';
+        q('#nrFaqFeedback').textContent='Isi judul dan Short Desc atau konten artikel sebelum AI Suggestions.';
         q('#nrFaqSuggestion').hidden=true;return;
       }
       faqDraft=[{question:'Apa informasi utama yang disampaikan artikel ini?',answer:(dek||content).slice(0,420)}];
