@@ -46,7 +46,7 @@ const {mkdirSync}=require('node:fs');
         const summary=group.querySelector('summary').getBoundingClientRect();
         const title=group.querySelector('summary > span').getBoundingClientRect();
         const arrow=group.querySelector('.nr-enrich-chevron').getBoundingClientRect();
-        const action=group.querySelector('button').getBoundingClientRect();
+        const action=group.querySelector(':scope > .nr-enrich-section-generate').getBoundingClientRect();
         return {inset:summary.right-arrow.right,gap:arrow.left-action.right,
           actionAlign:action.right-basic.right,clearance:action.left-title.right,
           actionWidth:action.width,arrowRight:arrow.right};
