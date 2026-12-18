@@ -248,15 +248,18 @@ body.alt-editor-layout .nr-enrich-details {
   background:var(--nr-ui-panel,var(--nr-surface,#fff));
 }
 body.alt-editor-layout .nr-enrich-details summary {
-  display:grid;grid-template-columns:minmax(0,1fr) var(--nr-recipe-ai-width) 12px;
-  align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:5px 12px;
+  position:relative;display:flex;align-items:center;
+  width:100%;min-width:0;min-height:44px;box-sizing:border-box;
+  padding:5px calc(40px + var(--nr-recipe-ai-width)) 5px 12px;
   color:var(--nr-ui-text,var(--nr-text,#0f172a));
   font-size:13px;font-weight:700;cursor:pointer;list-style:none;
 }
 body.alt-editor-layout .nr-enrich-details summary > span {
-  min-width:0;line-height:16px;overflow-wrap:anywhere;
+  display:block;min-width:0;max-width:100%;line-height:16px;overflow-wrap:anywhere;
 }
-body.alt-editor-layout .nr-enrich-details summary > .nr-enrich-chevron {grid-column:3}
+body.alt-editor-layout .nr-enrich-details summary > .nr-enrich-chevron {
+  position:absolute;inset-inline-end:12px;inset-block-start:16px;
+}
 body.alt-editor-layout .nr-enrich-details summary::-webkit-details-marker{display:none}
 body.alt-editor-layout .nr-enrich-details summary .nr-enrich-chevron {
   display:block;width:12px;height:12px;flex:0 0 12px;
@@ -331,7 +334,13 @@ body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate {
 body.alt-editor-layout .nr-enrich-recipe-group > .nr-enrich-section-generate {
   position:absolute;inset-block-start:7px;inset-inline-end:33px;z-index:1;
 }
-body.alt-editor-layout .nr-enrich-basic-head {padding-inline:13px 33px}
+body.alt-editor-layout .nr-enrich-basic-head {
+  position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:44px;
+  padding:5px calc(40px + var(--nr-recipe-ai-width)) 5px 13px;
+}
+body.alt-editor-layout .nr-enrich-basic-head > .nr-enrich-section-generate {
+  position:absolute;inset-block-start:6px;inset-inline-end:33px;
+}
 body.alt-editor-layout .nr-enrich-basic-head strong {min-width:0;overflow-wrap:anywhere}
 body.alt-editor-layout .nr-editor-enrichment .nr-enrich-section-generate svg {width:13px;height:13px}
 @container (max-width:220px) {
