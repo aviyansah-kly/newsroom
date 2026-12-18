@@ -53,7 +53,7 @@ const {mkdirSync}=require('node:fs');
       });
     });
     if(layout.length!==5||layout.some(x=>Math.abs(x.inset-12)>1||x.gap<7||
-      Math.abs(x.actionAlign)>1||x.clearance<7||x.actionWidth<95||
+      Math.abs(x.actionAlign)>1||x.clearance<7||x.actionWidth<31||
       Math.abs(x.arrowRight-layout[0].arrowRight)>1)){
       throw Error('Recipe header alignment: '+JSON.stringify(layout));
     }

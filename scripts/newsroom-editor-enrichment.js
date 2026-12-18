@@ -92,6 +92,8 @@
       const basicGenerate=document.createElement('button');basicGenerate.type='button';
       basicGenerate.className='nr-btn nr-enrich-ai nr-enrich-section-generate';
       basicGenerate.dataset.recipeGenerate='details';
+      basicGenerate.setAttribute('aria-label','Generate AI Demo for Recipe Details');
+      basicGenerate.title='Generate AI';
       basicGenerate.innerHTML='<i data-lucide="sparkles"></i><span>Generate AI</span>';
       basicHead.append(basicTitle,basicGenerate);
       const basicBody=document.createElement('div');basicBody.className='nr-enrich-basic-body';
@@ -116,6 +118,7 @@
           title==='Nutrition'?'nutrition':'author';
         generate.innerHTML='<i data-lucide="sparkles"></i><span>Generate AI</span>';
         generate.setAttribute('aria-label','Generate AI Demo for '+title);
+        generate.title='Generate AI';
         const body=document.createElement('div');body.className='nr-enrich-details-body';
         const inner=document.createElement('div');inner.className='nr-enrich-field-grid';
         renderFields(fields,inner);body.appendChild(inner);
