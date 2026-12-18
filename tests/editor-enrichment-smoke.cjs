@@ -66,15 +66,18 @@ const {mkdirSync}=require('node:fs');
     throw Error('Keep AI Suggestions only for ingredients and instructions');
   if((await firstRecipe.locator('[data-recipe-generate="ingredients"]').innerText()).trim()!=='AI Suggestions')
     throw Error('Recipe action must use the existing Newsroom wording');
-  const rich=page.locator('#tiptap-editor .tiptap-editor, #tiptap-editor [contenteditable="true"]').first();
-  await rich.evaluate(el=>{el.innerHTML='<p>Bahan</p><p>Telur</p><p>Cara Membuat</p><p>Kocok telur.</p>';});
+  await page.waitForFunction(()=>Boolean(window.sixdeskTiptap?.commands));
+  await page.evaluate(()=>window.sixdeskTiptap.commands.setContent('<h2>Bahan</h2><p>Telur</p><h2>Cara Membuat</h2><p>Kocok telur.</p>'));
   const ingredientAction=firstRecipe.locator('[data-recipe-generate="ingredients"]');
   const ingredientField=firstRecipe.locator('[data-recipe-field="ingredients"]');
   await firstRecipe.locator('summary').filter({hasText:'Recipe Ingredients'}).click();
   await ingredientAction.click();
   const ingredientPreview=firstRecipe.locator('[data-recipe-preview]');
   if(!await ingredientPreview.isVisible()||!(await ingredientPreview.innerText()).includes('Telur')||await ingredientField.inputValue())
-    throw Error('Opening a suggestion must show article-sourced text without applying it');
+    throw Error('Opening a suggestion must show article-sourced text without applying it: '+JSON.stringify({
+      visible:await ingredientPreview.isVisible(),preview:await ingredientPreview.textContent(),
+      value:await ingredientField.inputValue(),article:await page.locator('#tiptap-editor .tiptap-editor').innerText()
+    }));
   await ingredientPreview.locator('[data-recipe-apply]').click();
   if(await ingredientField.inputValue()!=='Telur')throw Error('Reviewed suggestion did not apply');
   await ingredientAction.click();
