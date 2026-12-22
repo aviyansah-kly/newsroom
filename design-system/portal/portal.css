@@ -120,3 +120,24 @@ select.nr-field{padding-right:42px;background-position:right 13px center}
 #demo-dialog .issue-card p{margin:1px 0 0;color:var(--nr-muted);font-size:13px}
 @media(max-width:1050px){.kly-lockup{width:82px}}
 @media(max-width:650px){:root{--docs-top:58px}.top{padding-inline:10px;gap:7px}.kly-lockup{width:58px;height:40px}.identity .kly-lockup img{max-height:34px}.identity{gap:7px}.nr-field{font-size:16px}.sample-form{padding:12px}.stage{padding:16px 10px}.nav-card{border-radius:8px}#demo-dialog{border-radius:12px}}
+
+/* Measurements checked in the live toolbar: header 56px, KLY mark 30px high,
+   preview switcher 40px with 36×32px controls, commit badge 34×22px. */
+:root{--docs-top:56px}
+.global{border-color:var(--live-border)}
+.kly-lockup{width:50.3px;height:30px}
+.identity .kly-lockup img{height:30px;width:50.3px;max-height:30px}
+.readiness-mini{height:22px;min-width:34px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.17);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.device-switch{display:inline-flex;box-sizing:border-box;height:40px;align-items:center;border:1px solid var(--live-neutral-border);border-radius:9px;background:var(--live-neutral-bg);padding:3px;gap:0}
+.device-switch button{display:grid;place-items:center;box-sizing:border-box;width:36px;height:32px;border:0;border-radius:6px;padding:0;background:transparent;color:#475569}
+.device-switch button:hover{background:var(--ds-action-work-soft);color:var(--docs-link)}
+html[data-theme=dark] .device-switch{background:var(--live-header);border-color:var(--live-border)}
+html[data-theme=dark] .device-switch button{color:var(--nr-ui-secondary);background:var(--nr-ui-control)}
+html[data-theme=dark] .device-switch button:hover{color:var(--nr-ui-focus);background:var(--nr-ui-selection)}
+.nr-field:not(textarea){font-size:13px}
+textarea.nr-field.editor-title{height:78px;min-height:78px;padding:10px 12px;font-size:18px;font-weight:600}
+#demo-dialog[data-device=mobile]{width:min(410px,calc(100vw - 32px))}
+#demo-dialog .issue-card{background:var(--ds-color-surface);border:0;border-bottom:1px solid var(--live-border);border-radius:0;min-height:60px;padding:8px 9px}
+#demo-dialog [data-repair]{height:34px;min-height:34px;font-size:12px;border-radius:7px;border-color:#fdba74;color:#9a3412;background:var(--ds-color-surface)}
+html[data-theme=dark] #demo-dialog [data-repair]{color:var(--nr-ui-warning-text);border-color:var(--nr-ui-warning-text)}
+@media(max-width:650px){:root{--docs-top:56px}.nr-field:not(textarea){font-size:16px}}
