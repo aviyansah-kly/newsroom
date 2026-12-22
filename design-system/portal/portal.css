@@ -25,3 +25,98 @@ p.release-note{margin:18px 0 32px;font-size:.875rem;color:var(--nr-muted);displa
 /* Reuse the unchanged KLY artwork; keep its light backing for legibility in dark mode. */
 .kly-lockup{display:grid;place-items:center;flex:none;width:53px;height:32px;padding:3px 5px;border-radius:var(--ds-radius-sm);background:var(--ds-action-neutral-bg)}.identity .kly-lockup img{display:block;width:100%;height:100%;max-height:26px;object-fit:contain}:root[data-theme=dark] .kly-lockup{background:Canvas;color-scheme:light}.diagram-mark{padding:2px;width:27px;background:white}.diagram-mark img{display:block;max-width:100%;max-height:100%;object-fit:contain}.diagram-action span{background:var(--ds-action-work);color:var(--ds-action-neutral-bg)}:root[data-theme=dark] .diagram-action span{color:var(--nr-ui-app)}
 @media(max-width:650px){.kly-lockup{width:44px;height:29px;padding:2px 4px}}
+
+/* Match the live Editorial Workspace, not the visual styling of the docs reference.
+   Source: index.html .topbar button contract and validation card; shared theme files above.
+   The selector scope keeps the docs UI independent of the editor's behaviors and layout. */
+:root{
+  --docs-top:68px;
+  --live-header:var(--ds-color-surface);
+  --live-border:var(--ds-color-border);
+  --live-neutral-bg:var(--ds-action-neutral-bg);
+  --live-neutral-ink:var(--ds-action-neutral-text);
+  --live-neutral-border:var(--ds-action-neutral-border);
+  --live-focus:var(--ds-color-blue);
+  --live-focus-border:#60a5fa;
+  --live-field-border:var(--ds-color-border-strong);
+  --live-commit-ink:#fff;
+  --live-neutral-hover:var(--ds-color-surface-subtle);
+  --live-neutral-hover-border:#94a3b8;
+  --live-neutral-hover-ink:var(--ds-color-text);
+  --live-modal-border:#dbe4ee;
+  --live-issue-border:#fed7aa;
+}
+html[data-theme=dark]{
+  --live-header:var(--nr-ui-navigation);
+  --live-border:#414852;
+  --live-neutral-bg:var(--nr-ui-control);
+  --live-neutral-ink:var(--nr-ui-text);
+  --live-neutral-border:var(--live-border);
+  --live-focus:var(--nr-ui-focus);
+  --live-focus-border:var(--nr-ui-focus);
+  --live-field-border:var(--nr-ui-input-border);
+  --live-neutral-hover:var(--nr-ui-nav-active-bg);
+  --live-neutral-hover-border:var(--nr-ui-control-border);
+  --live-neutral-hover-ink:var(--nr-ui-text);
+  --live-modal-border:var(--live-border);
+  --live-issue-border:var(--nr-ui-warning-text);
+}
+.global{background:var(--live-header);border-color:var(--live-border)}
+.top{padding-inline:20px;gap:12px}
+.identity{gap:12px;font-size:15px;font-weight:700}
+.identity small{font-size:14px}
+.kly-lockup{width:102px;height:56px;padding:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.identity .kly-lockup img{width:100%;height:auto;max-height:56px;object-fit:contain}
+:root[data-theme=dark] .kly-lockup{background:transparent;color-scheme:inherit}
+.icon,.finder{height:40px;border-radius:8px;background:var(--live-neutral-bg);border-color:var(--live-neutral-border);color:var(--live-neutral-ink)}
+.icon{width:40px}
+.finder kbd{border-color:var(--live-border)}
+.site-layout{background:var(--ds-color-surface-subtle)}
+.sidebar,.main,.toc{background:var(--ds-color-surface)}
+.sidebar,.hero,.nav-card,.pilots a,.playground,.table-wrap{border-color:var(--live-border)}
+.hero{background:var(--ds-color-surface-subtle);border-radius:12px}
+.hero:before{display:none}
+.hero .eyebrow span{background:var(--ds-action-work)}
+.hero-canvas{visibility:hidden;display:none}
+.hero{grid-template-columns:1fr;min-height:0}
+.hero-copy{max-width:620px}
+.hero h1{font-size:clamp(2.25rem,4.2vw,3.75rem);margin:12px 0;line-height:1.06;font-weight:700}
+.hero-actions .solid,.hero-actions .outline{height:40px;border-radius:8px;padding:0 13px;font-size:13px;line-height:1;font-weight:600}
+.hero-actions .outline{background:var(--live-neutral-bg);border-color:var(--live-neutral-border);color:var(--live-neutral-ink)}
+.ds-btn,.nr-editor-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:40px;min-height:40px;padding:0 13px;border-radius:8px;font:600 13px/1 Inter,system-ui,sans-serif;
+  white-space:nowrap;box-shadow:none;vertical-align:middle;
+}
+.ds-btn svg,.nr-editor-button svg{width:16px;height:16px;flex:0 0 16px}
+.ds-btn[data-style=neutral],.nr-editor-button.neutral{background:var(--live-neutral-bg);border:1px solid var(--live-neutral-border);color:var(--live-neutral-ink)}
+.ds-btn[data-style=neutral]:hover,.nr-editor-button.neutral:hover{background:var(--live-neutral-hover);border-color:var(--live-neutral-hover-border);color:var(--live-neutral-hover-ink);filter:none}
+.ds-btn[data-style=commit],.nr-editor-button.commit{background:var(--ds-action-commit);border:1px solid var(--ds-action-commit);color:var(--live-commit-ink);font-weight:650}
+.ds-btn[data-style=commit]:hover,.nr-editor-button.commit:hover{background:var(--ds-action-commit-hover);border-color:var(--ds-action-commit-hover);filter:none}
+.ds-btn[data-style=work],.nr-editor-button.work{background:var(--ds-action-work);border:1px solid var(--ds-action-work);color:#fff}
+html[data-theme=dark] .ds-btn[data-style=work],html[data-theme=dark] .nr-editor-button.work{color:var(--nr-ui-app)}
+.ds-btn[data-style=work]:hover,.nr-editor-button.work:hover{background:var(--ds-action-work-hover);border-color:var(--ds-action-work-hover);filter:none}
+.ds-btn[data-style=ghost],.nr-editor-button.ghost{background:transparent;border:1px solid transparent;color:var(--live-neutral-ink)}
+.ds-btn[data-style=ghost]:hover,.nr-editor-button.ghost:hover{background:var(--ds-color-surface-subtle);filter:none}
+.ds-btn:focus-visible,.nr-field:focus-visible,.nr-editor-button:focus-visible{outline:2px solid var(--live-focus);outline-offset:2px}
+.demo-bar,.controls,.dialog-head,.dialog-foot{border-color:var(--live-border)}
+.stage{background:var(--ds-color-surface-subtle);min-height:190px;background-image:none}
+html[data-theme=dark] .stage{background:var(--nr-ui-canvas)}
+.editor-action-example{display:flex;gap:8px 10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.sample-form{border-color:var(--live-border);border-radius:12px;padding:16px 18px}
+.nr-field{height:40px;min-height:40px;border:1px solid var(--live-field-border);border-radius:8px;padding:0 12px;font:400 14px/1.45 Inter,system-ui,sans-serif}
+.nr-field:focus{border-color:var(--live-focus-border);box-shadow:var(--ds-focus-ring)}
+textarea.nr-field{min-height:92px;padding:10px 12px}
+select.nr-field{padding-right:42px;background-position:right 13px center}
+.f-label{font-weight:600;line-height:1.45}
+.f-hint{font-size:13px}
+#demo-dialog{width:min(680px,calc(100vw - 32px));max-height:min(86vh,820px);border-radius:14px;border-color:var(--live-modal-border);box-shadow:0 24px 70px rgba(15,23,42,.22)}
+#demo-dialog .dialog-head{min-height:62px;padding:14px 18px}
+#demo-dialog .dialog-head .icon{height:36px;width:36px}
+#demo-dialog .dialog-head h2{font:700 16px/22px Inter,system-ui,sans-serif}
+#demo-dialog .dialog-body{padding:16px 18px}
+#demo-dialog .dialog-foot{min-height:64px;padding:12px 18px}
+#demo-dialog .issue-card{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--live-issue-border);background:var(--ds-color-warning-soft);padding:12px 14px;border-radius:10px;flex-wrap:wrap}
+#demo-dialog .issue-card p{margin:1px 0 0;color:var(--nr-muted);font-size:13px}
+@media(max-width:1050px){.kly-lockup{width:82px}}
+@media(max-width:650px){:root{--docs-top:58px}.top{padding-inline:10px;gap:7px}.kly-lockup{width:58px;height:40px}.identity .kly-lockup img{max-height:34px}.identity{gap:7px}.nr-field{font-size:16px}.sample-form{padding:12px}.stage{padding:16px 10px}.nav-card{border-radius:8px}#demo-dialog{border-radius:12px}}
