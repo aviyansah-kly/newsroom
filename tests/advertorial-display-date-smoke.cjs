@@ -78,7 +78,10 @@ const assert=(ok,message)=>{if(!ok)throw Error(message)};
     await page.locator('#nrBackdateEnabled').check();
     await page.locator('#nrBackdateApply').click();
     assert(await page.locator('#nrBackdatePreview').isVisible(),'Re-enable + Apply must restore backdate');
-    await page.locator('#articleType').selectOption('Standard');
+    const nonAdvertorialOption=await page.locator('#articleType option').evaluateAll(options=>
+      options.map(option=>option.value).find(value=>value&&value!=='Advertorial'));
+    assert(!!nonAdvertorialOption,'Editorial Format should provide a non-advertorial option');
+    await page.locator('#articleType').selectOption(nonAdvertorialOption);
     assert(!await panel.isVisible(),'Switching to Standard must hide Advertorial-only control');
     saved=await page.evaluate(()=>window.NewsroomAdvertorialDisplayDate.getMetadataPreview());
     assert(saved.displayDateActive===false,'Standard articles must never inherit an active Advertorial backdate');
