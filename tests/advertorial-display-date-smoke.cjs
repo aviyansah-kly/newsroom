@@ -64,7 +64,7 @@ const assert=(ok,message)=>{if(!ok)throw Error(message)};
     await page.screenshot({path:'artifacts/advertorial-backdate-desktop-light.png',fullPage:true});
     // Verify custom date survives reload separately from Tiptap article body.
     await page.reload({waitUntil:'domcontentloaded'});
-    await page.waitForSelector('#nrBackdatePanel',{timeout:45000});
+    await page.locator('#nrBackdatePanel').waitFor({state:'attached',timeout:45000});
     if(await page.locator('#articleType').inputValue()!=='Advertorial')
       await page.locator('#articleType').selectOption('Advertorial');
     let saved=await page.evaluate(()=>window.NewsroomAdvertorialDisplayDate.getMetadataPreview());
