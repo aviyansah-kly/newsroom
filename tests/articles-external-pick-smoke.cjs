@@ -21,7 +21,19 @@ const { mkdirSync } = require('node:fs');
       throw Error('Draft status should include the external draft examples');
     await page.locator('#filterBtn').click();
     await page.locator('#resetFilters').click();
+    if (await page.locator('.article-row:not([hidden])').count() !== 16 ||
+        await page.locator('#filterBtn').getAttribute('aria-expanded') !== 'true')
+      throw Error('Reset should restore all rows while keeping the filter open');
     await page.locator('#filterBtn').click();
+    if (await page.locator('#filterPanel').isVisible() ||
+        await page.locator('#filterBtn').getAttribute('aria-expanded') !== 'false')
+      throw Error('The filter trigger must close the panel after Reset');
+    await page.locator('#filterBtn').click();
+    await page.locator('#categoryFilter').focus();
+    await page.keyboard.press('Escape');
+    if (await page.locator('#filterPanel').isVisible() ||
+        await page.locator('#filterBtn').evaluate(el => el !== document.activeElement))
+      throw Error('Escape must close the filter and return focus to its trigger');
 
     const kira = page.locator('.article-row[data-source="kira"]');
     const gempa = page.locator('.article-row[data-source="gempa"]');

@@ -471,9 +471,10 @@ body.articles-page .article-tab-count{
 body.articles-page .article-tab-count:before{content:"("}
 body.articles-page .article-tab-count:after{content:")"}
 
-/* Filter becomes compact popover instead of pushing the list */
+/* Anchor the filter popover below the entire toolbar on desktop and mobile. */
+body.articles-page .article-toolbar{position:relative!important}
 body.articles-page .article-filter-panel{
-  position:absolute!important;right:12px!important;top:58px!important;z-index:90!important;width:360px!important;
+  position:absolute!important;right:10px!important;top:calc(100% + 4px)!important;z-index:90!important;width:min(360px,calc(100% - 20px))!important;
   margin:0!important;padding:14px!important;background:#fff!important;box-shadow:var(--nr-shadow-md)!important
 }
 body.articles-page .article-filter-grid{grid-template-columns:1fr 1fr!important;gap:10px!important}
@@ -1574,37 +1575,36 @@ body.articles-page .article-toolbar{grid-template-columns:minmax(0,1fr)!importan
             <option value="oldest">Oldest first</option>
             <option value="title">Title A–Z</option>
           </select>
-          <button class="nr-btn article-filter-btn" id="filterBtn" type="button" aria-expanded="false">
+          <button class="nr-btn article-filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="filterPanel">
             <i data-lucide="sliders-horizontal"></i><span>Filter</span><span class="article-filter-count" id="filterCount" hidden>0</span>
           </button>
+        </div>
+        <div class="article-filter-panel" id="filterPanel">
+          <div class="article-filter-grid">
+            <div class="article-filter-field"><label for="sourceFilter">Sumber Artikel</label><select class="nr-select" id="sourceFilter">
+              <option value="">Semua Sumber</option><option value="manual">Manual</option><option value="external">Eksternal (Semua)</option>
+              <option value="kira">KIRA</option><option value="gempa">Gempa</option><option value="harga">Harga</option>
+              <option value="cnc">CNC</option><option value="kontributor">Kontributor</option><option value="ai">AI</option>
+            </select></div>
+            <div class="article-filter-field"><label for="pickFilter">Status Pick</label><select class="nr-select" id="pickFilter">
+              <option value="">Semua Status Pick</option><option value="available">Belum Dipick</option>
+              <option value="mine">Dipick Saya</option><option value="other">Dipick Editor Lain</option>
+            </select></div>
+            <div class="article-filter-field"><label>Site</label><select class="nr-select" id="siteFilter"><option value="">All sites</option><option>Liputan6</option><option>Bola.com</option><option>Merdeka.com</option></select></div>
+            <div class="article-filter-field"><label>Category</label><select class="nr-select" id="categoryFilter"><option value="">All categories</option><option>News</option><option>Sports</option><option>Health</option><option>Lifestyle</option><option>Regional</option></select></div>
+            <div class="article-filter-field"><label for="statusFilter">Status</label><select class="nr-select" id="statusFilter"><option value="">All statuses</option><option value="draft">Draft</option><option value="review">Ready to Review</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select></div>
+            <div class="article-filter-field"><label>Updated</label><select class="nr-select" id="dateFilter"><option value="">Any time</option><option value="today">Today</option><option value="7days">Last 7 days</option><option value="30days">Last 30 days</option></select></div>
+          </div>
+          <div class="article-filter-footer">
+            <button class="nr-btn" id="resetFilters" type="button">Reset</button>
+            <button class="nr-btn" id="applyFilters" type="button"><i data-lucide="check"></i>Apply Filter</button>
+          </div>
         </div>
       </div>
 
       <div class="article-tabs" role="group" aria-label="Cakupan artikel">
         <button class="article-tab active" type="button" aria-pressed="true" data-scope="all">All Articles <span class="article-tab-count"></span></button>
         <button class="article-tab" type="button" aria-pressed="false" data-scope="mine">My Articles <span class="article-tab-count"></span></button>
-      </div>
-
-      <div class="article-filter-panel" id="filterPanel">
-        <div class="article-filter-grid">
-          <div class="article-filter-field"><label for="sourceFilter">Sumber Artikel</label><select class="nr-select" id="sourceFilter">
-            <option value="">Semua Sumber</option><option value="manual">Manual</option><option value="external">Eksternal (Semua)</option>
-            <option value="kira">KIRA</option><option value="gempa">Gempa</option><option value="harga">Harga</option>
-            <option value="cnc">CNC</option><option value="kontributor">Kontributor</option><option value="ai">AI</option>
-          </select></div>
-          <div class="article-filter-field"><label for="pickFilter">Status Pick</label><select class="nr-select" id="pickFilter">
-            <option value="">Semua Status Pick</option><option value="available">Belum Dipick</option>
-            <option value="mine">Dipick Saya</option><option value="other">Dipick Editor Lain</option>
-          </select></div>
-          <div class="article-filter-field"><label>Site</label><select class="nr-select" id="siteFilter"><option value="">All sites</option><option>Liputan6</option><option>Bola.com</option><option>Merdeka.com</option></select></div>
-          <div class="article-filter-field"><label>Category</label><select class="nr-select" id="categoryFilter"><option value="">All categories</option><option>News</option><option>Sports</option><option>Health</option><option>Lifestyle</option><option>Regional</option></select></div>
-          <div class="article-filter-field"><label for="statusFilter">Status</label><select class="nr-select" id="statusFilter"><option value="">All statuses</option><option value="draft">Draft</option><option value="review">Ready to Review</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select></div>
-          <div class="article-filter-field"><label>Updated</label><select class="nr-select" id="dateFilter"><option value="">Any time</option><option value="today">Today</option><option value="7days">Last 7 days</option><option value="30days">Last 30 days</option></select></div>
-        </div>
-        <div class="article-filter-footer">
-          <button class="nr-btn" id="resetFilters" type="button">Reset</button>
-          <button class="nr-btn" id="applyFilters" type="button"><i data-lucide="check"></i>Apply Filter</button>
-        </div>
       </div>
 
       <div class="article-list-head" aria-hidden="true">
@@ -2239,7 +2239,22 @@ body.articles-page .article-toolbar{grid-template-columns:minmax(0,1fr)!importan
   window.addEventListener('resize',()=>{if(!mobile())closeMobile()});
 
   document.getElementById('newArticleBtn')?.addEventListener('click',e=>{e.stopPropagation();const wrap=document.getElementById('newArticleMenu');wrap.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',wrap.classList.contains('open')?'true':'false')});
-  filterBtn?.addEventListener('click',()=>{filterPanel.classList.toggle('open');filterBtn.classList.toggle('active');filterBtn.setAttribute('aria-expanded',filterPanel.classList.contains('open')?'true':'false')});
+  function setFilterOpen(open, restoreFocus=false){
+    filterPanel.classList.toggle('open',open);
+    filterBtn.classList.toggle('active',open||!filterCount.hidden);
+    filterBtn.setAttribute('aria-expanded',String(open));
+    if(restoreFocus)filterBtn.focus();
+  }
+  filterBtn.addEventListener('click',()=>setFilterOpen(!filterPanel.classList.contains('open')));
+  document.addEventListener('click',e=>{
+    if(filterPanel.classList.contains('open')&&!filterPanel.contains(e.target)&&!filterBtn.contains(e.target))setFilterOpen(false);
+  });
+  filterBtn.closest('.article-toolbar').addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&filterPanel.classList.contains('open')){
+      e.preventDefault();
+      setFilterOpen(false,true);
+    }
+  });
 
   function apply(){
     const q=(articleSearch.value||'').trim().toLowerCase();
@@ -2277,11 +2292,11 @@ body.articles-page .article-toolbar{grid-template-columns:minmax(0,1fr)!importan
   document.getElementById('applyFilters')?.addEventListener('click',()=>{
     const ids=['sourceFilter','pickFilter','siteFilter','categoryFilter','statusFilter','dateFilter'];
     const count=ids.filter(id=>document.getElementById(id).value).length;
-    filterCount.hidden=count===0;filterCount.textContent=count;apply();filterPanel.classList.remove('open');filterBtn.classList.toggle('active',count>0);filterBtn.setAttribute('aria-expanded','false');
+    filterCount.hidden=count===0;filterCount.textContent=count;apply();setFilterOpen(false,true);
   });
   document.getElementById('resetFilters')?.addEventListener('click',()=>{
     ['sourceFilter','pickFilter','siteFilter','categoryFilter','statusFilter','dateFilter'].forEach(id=>document.getElementById(id).value='');
-    filterCount.hidden=true;filterBtn.classList.remove('active');apply();
+    filterCount.hidden=true;filterCount.textContent='0';apply();
   });
 
   document.querySelectorAll('.article-more-btn').forEach(btn=>btn.addEventListener('click',e=>{
