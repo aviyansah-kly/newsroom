@@ -34,5 +34,5 @@ The override must **not** rewrite `published_at`, `modified_at`, scheduled publi
 
 ## QA
 - `tests/advertorial-display-date-smoke.cjs`: Chromium assertions for Advertorial-only visibility, validation, separate read-only original/modified/schedule values, local draft reload, audit actions, Review & Publish preview, Dark Mode and mobile.
-- `.github/workflows/advertorial-display-date-smoke.yml`: independent browser test on Ubuntu 24.04.
+- `.github/workflows/advertorial-display-date-smoke.yml`: independent browser test on Ubuntu 24.04. **PASS:** [run 51244372454](https://github.com/aviyansah-kly/newsroom/actions/runs/51244372454), with Light/Dark/Mobile screenshot artifact `newsroom-advertorial-display-date-qa`.
 - **Do not merge or deploy to the live Newsroom without Product Design + Editorial + IT review.**
