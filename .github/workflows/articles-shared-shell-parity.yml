@@ -10,6 +10,7 @@ on:
       - tests/articles-tools-refinement-smoke.cjs
       - tests/articles-preview-dummy-smoke.cjs
       - tests/articles-external-pick-smoke.cjs
+      - tests/article-review-phase1-smoke.cjs
       - scripts/articles-external-pick.js
       - styles/articles-external-pick.css
       - scripts/articles-tools-refinement.js
@@ -40,6 +41,7 @@ jobs:
           node tests/articles-tools-refinement-smoke.cjs
           node tests/articles-preview-dummy-smoke.cjs
           node tests/articles-external-pick-smoke.cjs
+          node tests/article-review-phase1-smoke.cjs
       - name: Upload Editor and Article List comparison screenshots
         if: always()
         uses: actions/upload-artifact@v4

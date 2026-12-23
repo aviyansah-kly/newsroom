@@ -55,9 +55,7 @@
       '<div class="nr-tools-header"><strong>Settings</strong>' +
       '<button type="button" class="nr-tools-close" data-tools-command="close" aria-label="Tutup Tools">' + icon('x') + '</button></div>' +
       '<div class="nr-tools-scroll">' +
-        '<div class="nr-tools-section"><span class="nr-tools-label">Aksi Artikel</span>' +
-          toggleRow('distribute', 'Distribusi', '', 'send', s.distribute) +
-        '</div>' +
+        (s.published ? '<div class="nr-tools-section nr-distribute-mobile"><button type="button" class="nr-btn" data-tools-command="distribute">' + icon('send') + '<span>Distribute</span></button></div>' : '') +
         '<div class="nr-tools-section"><span class="nr-tools-label">Penempatan</span>' +
           '<div class="nr-tools-field"><div class="nr-tools-field-head">' + icon('panel-top') +
           '<span><strong>Headline</strong></span></div>' +
@@ -119,7 +117,7 @@
       ['headlineTV', 'Headline TV', 'tv'], ['pinHome', 'Pin Homepage', 'pin'],
       ['pinTV', 'Pin TV', 'pin'], ['curated', 'Curated', 'badge-check'],
       ['exclude', 'Exclude', 'ban'], ['adult', 'Konten Dewasa', 'shield-alert'],
-      ['adsDesktop', 'Iklan Desktop', 'monitor'], ['adsMobile', 'Iklan Mobile', 'smartphone'],
+
       ['feedback', 'Feedback', 'message-square'], ['varnish', 'Bypass Varnish', 'refresh-cw-off']
     ];
     const meta = row.querySelector('.article-meta');
@@ -146,6 +144,7 @@
       status.className = 'article-status-pill ' + (s.published ? 'published' : 'draft');
       status.textContent = s.published ? 'Published' : 'Draft';
     }
+    row.querySelector('.article-distribute-btn')?.toggleAttribute('hidden', !s.published);
     if (window.lucide?.createIcons) window.lucide.createIcons({nodes: [chips].filter(Boolean)});
   }
 
@@ -160,6 +159,32 @@
     menu.style.setProperty('--nr-tools-top', top + 'px');
     menu.style.setProperty('--nr-tools-max-height', Math.min(height, window.innerHeight - top - 8) + 'px');
   }
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'nr-distribute-dialog';
+  dialog.setAttribute('aria-labelledby','nr-distribute-title');
+  dialog.innerHTML = '<form><h2 id="nr-distribute-title">Distribute article</h2><p data-distribute-title></p><p>Simulasi preview. Tidak ada artikel yang dikirim.</p><label for="nr-distribute-target">Tujuan distribusi (demo)</label><select class="nr-select" id="nr-distribute-target" required><option value="">Pilih tujuan</option><option>Homepage</option><option>Newsletter</option></select><div class="nr-distribute-actions"><button type="button" class="nr-btn" data-distribute-cancel>Batal</button><button type="submit" class="nr-btn nr-btn-primary">Konfirmasi</button></div></form>';
+  document.body.append(dialog);
+  const target = dialog.querySelector('select');
+  let pending = null;
+  function openDistribution(row, state, focus) {
+    if (!state.published || row.dataset.status !== 'published') return;
+    pending={row,state,focus};
+    dialog.querySelector('[data-distribute-title]').textContent=row.dataset.title;
+    target.value='';
+    dialog.showModal();
+    target.focus();
+  }
+  dialog.querySelector('[data-distribute-cancel]').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{pending?.focus.focus();pending=null;});
+  dialog.querySelector('form').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!pending||!target.value||pending.row.dataset.status!=='published')return;
+    pending.state.distribute=true;
+    syncRow(pending.row,pending.state);
+    dialog.close();
+    announce('Simulasi: distribusi dikonfirmasi. Tidak ada artikel yang dikirim.');
+  });
 
   rows.forEach(row => {
     const more = row.querySelector('.article-more');
@@ -191,8 +216,15 @@
         next?.focus({preventScroll:true});
       }
     };
+    const direct = document.createElement('button');
+    direct.type='button';
+    direct.className='nr-btn article-distribute-btn';
+    direct.innerHTML=icon('send')+'<span>Distribute</span>';
+    direct.addEventListener('click',()=>openDistribution(row,state,direct));
+    if(state.published)more.before(direct);
     render();
     syncRow(row, state);
+    if(window.lucide?.createIcons)window.lucide.createIcons({nodes:[direct]});
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-controls', 'nr-tools-' + rows.indexOf(row));
     trigger.setAttribute('aria-expanded', 'false');
@@ -224,6 +256,10 @@
       } else if (disclosure) {
         state[disclosure] = !state[disclosure];
         render(disclosure);
+      } else if (command === 'distribute') {
+        more.classList.remove('open');
+        trigger.setAttribute('aria-expanded','false');
+        openDistribution(row,state,trigger);
       } else if (command === 'unpublish') {
         state.confirmUnpublish = true; render('cancel-unpublish');
       } else if (command === 'cancel-unpublish') {

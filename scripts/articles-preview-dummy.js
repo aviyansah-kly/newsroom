@@ -13,8 +13,8 @@
       '<header class="nr-article-preview-topbar">' +
         '<div class="nr-article-preview-heading"><strong id="nrArticlePreviewHeading">Preview Artikel</strong><span>Data dummy · tidak dipublikasikan</span></div>' +
         '<div class="nr-article-preview-modes" aria-label="Tampilan Preview" role="group">' +
-          '<button type="button" data-preview-mode="desktop" aria-pressed="true"><i data-lucide="monitor"></i><span>Desktop</span></button>' +
-          '<button type="button" data-preview-mode="mobile" aria-pressed="false"><i data-lucide="smartphone"></i><span>Mobile</span></button>' +
+          '<button type="button" data-preview-mode="desktop" aria-label="Desktop" aria-pressed="true"><i data-lucide="monitor"></i><span>Desktop</span></button>' +
+          '<button type="button" data-preview-mode="mobile" aria-label="Mobile" aria-pressed="false"><i data-lucide="smartphone"></i><span>Mobile</span></button>' +
         '</div>' +
         '<button type="button" class="nr-article-preview-close" aria-label="Tutup Preview Artikel"><i data-lucide="x"></i></button>' +
       '</header>' +

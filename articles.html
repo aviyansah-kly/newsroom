@@ -1499,6 +1499,38 @@ body.articles-page .article-title a:hover{
 <link rel="stylesheet" href="styles/articles-tools-refinement.css">
 <link rel="stylesheet" href="styles/articles-preview-dummy.css">
 <link rel="stylesheet" href="styles/articles-external-pick.css">
+<style>
+body.articles-page .article-list-head,body.articles-page .article-row{grid-template-columns:minmax(0,1fr) 104px 136px 126px 228px!important}
+.article-distribute-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 8px}
+.article-distribute-btn svg{width:15px;height:15px}
+.article-distribute-btn[hidden],.article-row[hidden]{display:none!important}
+.nr-distribute-dialog{width:min(430px,calc(100% - 32px));box-sizing:border-box;border:1px solid #e2e8f0;border-radius:12px;padding:20px;color:#0f172a;background:#fff}
+.nr-distribute-dialog::backdrop{background:#0f172a66}
+.nr-distribute-dialog h2{margin:0 0 8px;font-size:18px}
+.nr-distribute-dialog p{margin:0 0 12px}
+.nr-distribute-dialog label,.nr-distribute-dialog select{display:block;width:100%;margin-bottom:10px}
+.nr-distribute-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+html[data-theme="dark"] .nr-distribute-dialog{background:#182230;color:#f1f5f9;border-color:#334155}
+@media(min-width:901px){.nr-distribute-mobile{display:none!important}}
+@media(max-width:1180px) and (min-width:901px){
+body.articles-page .article-list-head,body.articles-page .article-row{grid-template-columns:minmax(0,1fr) 94px 124px 214px!important}
+}
+@media(max-width:1180px){
+body.articles-page .article-row.nr-external-draft .article-reporter-cell{grid-column:1/-1}
+}
+@media(max-width:900px){
+body.articles-page .article-list-head,body.articles-page .article-updated-cell{display:none!important}
+body.articles-page .article-row{grid-template-columns:minmax(0,1fr) auto!important}
+body.articles-page .article-row .article-main{grid-column:1;grid-row:1}
+body.articles-page .article-row .article-actions-cell{grid-column:2;grid-row:1}
+body.articles-page .article-row .article-status{display:block!important;grid-column:1;grid-row:2;margin:0}
+body.articles-page .article-row.nr-external-draft .article-reporter-cell{grid-row:3}
+body.articles-page .article-row .article-action-menu-btn{min-width:36px!important;width:36px!important;padding:0!important}
+body.articles-page .article-row .article-action-menu-btn span{display:none!important}
+body.articles-page .article-toolbar{grid-template-columns:minmax(0,1fr)!important}
+.article-distribute-btn{display:none!important}
+}
+</style>
 </head>
 <body class="nr-app articles-page">
 
@@ -1534,7 +1566,7 @@ body.articles-page .article-title a:hover{
       <div class="article-toolbar">
         <div class="article-search">
           <i data-lucide="search"></i>
-          <input id="articleSearch" type="search" placeholder="Search title, reporter, editor, category…">
+          <input id="articleSearch" type="search" aria-label="Search title, reporter, or tag" placeholder="Search title, reporter, or tag…">
         </div>
         <div class="article-toolbar-actions">
           <select class="nr-select" id="sortSelect" aria-label="Urutkan artikel">
@@ -1548,12 +1580,9 @@ body.articles-page .article-title a:hover{
         </div>
       </div>
 
-      <div class="article-tabs" role="tablist" aria-label="Status artikel">
-        <button class="article-tab active" type="button" data-status="all">All <span class="article-tab-count">10</span></button>
-        <button class="article-tab" type="button" data-status="draft">Draft <span class="article-tab-count">3</span></button>
-        <button class="article-tab" type="button" data-status="review">Ready to Review <span class="article-tab-count">2</span></button>
-        <button class="article-tab" type="button" data-status="scheduled">Scheduled <span class="article-tab-count">2</span></button>
-        <button class="article-tab" type="button" data-status="published">Published <span class="article-tab-count">3</span></button>
+      <div class="article-tabs" role="group" aria-label="Cakupan artikel">
+        <button class="article-tab active" type="button" aria-pressed="true" data-scope="all">All Articles <span class="article-tab-count"></span></button>
+        <button class="article-tab" type="button" aria-pressed="false" data-scope="mine">My Articles <span class="article-tab-count"></span></button>
       </div>
 
       <div class="article-filter-panel" id="filterPanel">
@@ -1569,7 +1598,7 @@ body.articles-page .article-title a:hover{
           </select></div>
           <div class="article-filter-field"><label>Site</label><select class="nr-select" id="siteFilter"><option value="">All sites</option><option>Liputan6</option><option>Bola.com</option><option>Merdeka.com</option></select></div>
           <div class="article-filter-field"><label>Category</label><select class="nr-select" id="categoryFilter"><option value="">All categories</option><option>News</option><option>Sports</option><option>Health</option><option>Lifestyle</option><option>Regional</option></select></div>
-          <div class="article-filter-field"><label>Ownership</label><select class="nr-select" id="ownerFilter"><option value="">All articles</option><option value="me">My articles</option><option value="team">Team articles</option></select></div>
+          <div class="article-filter-field"><label for="statusFilter">Status</label><select class="nr-select" id="statusFilter"><option value="">All statuses</option><option value="draft">Draft</option><option value="review">Ready to Review</option><option value="scheduled">Scheduled</option><option value="published">Published</option></select></div>
           <div class="article-filter-field"><label>Updated</label><select class="nr-select" id="dateFilter"><option value="">Any time</option><option value="today">Today</option><option value="7days">Last 7 days</option><option value="30days">Last 30 days</option></select></div>
         </div>
         <div class="article-filter-footer">
@@ -2178,7 +2207,15 @@ body.articles-page .article-title a:hover{
   const rows=[...document.querySelectorAll('.article-row')];
   const empty=document.getElementById('articleEmpty');
   const results=document.getElementById('articleResults');
-  let activeStatus='all';
+  let activeScope='all';
+  const searchable=new Map(rows.map(row=>{
+    const owner=row.querySelector('.article-owner');
+    const reporter=row.dataset.source?'':(owner?.querySelector('strong')?.textContent.trim()||'');
+    const editor=owner?.querySelector('span')?.textContent.trim()||'';
+    const tags=[...row.querySelectorAll('.article-meta span')].filter(el=>el.querySelector('[data-lucide="tag"],.lucide-tag')).map(el=>el.textContent.trim());
+    return [row,{fields:[row.dataset.title,reporter,...tags], created:/^Saya(?: QA)?$/i.test(reporter), assigned:/^Editor\s*·\s*Saya(?: QA)?$/i.test(editor)||(!row.dataset.source&&row.dataset.owner==='me')}];
+  }));
+  const isMine=row=>{const entry=searchable.get(row);return entry.created||entry.assigned||row.dataset.pickedBy==='Raka Pratama';};
 
   function mobile(){return window.matchMedia('(max-width:1024px)').matches}
   function closeMobile(){body.classList.remove('nr-mobile-sidebar-open')}
@@ -2208,37 +2245,42 @@ body.articles-page .article-title a:hover{
     const q=(articleSearch.value||'').trim().toLowerCase();
     const site=document.getElementById('siteFilter').value;
     const category=document.getElementById('categoryFilter').value;
-    const owner=document.getElementById('ownerFilter').value;
+    const status=document.getElementById('statusFilter').value;
     const source=document.getElementById('sourceFilter')?.value||'';
     const pick=document.getElementById('pickFilter')?.value||'';
-    const isMine=value=>value==='Raka Pratama';
-    let shown=0;
+    let shown=0, all=0, mine=0;
     rows.forEach(row=>{
-      const hay=(row.dataset.title+' '+row.textContent).toLowerCase();
+      const searchMatch=!q||searchable.get(row).fields.some(v=>(v||'').toLowerCase().includes(q));
       const origin=row.dataset.source||'manual';
       const picked=row.dataset.pickedBy||'';
       const sourceMatch=!source||(source==='external'?origin!=='manual':origin===source);
       const pickMatch=!pick||(origin!=='manual'&&row.dataset.status==='draft'&&
-        (pick==='available'?!picked:pick==='mine'?isMine(picked):!!picked&&!isMine(picked)));
-      const ok=(!q||hay.includes(q))&&(activeStatus==='all'||row.dataset.status===activeStatus)&&
-        (!site||row.dataset.site===site)&&(!category||row.dataset.category===category)&&
-        (!owner||row.dataset.owner===owner)&&sourceMatch&&pickMatch;
+        (pick==='available'?!picked:pick==='mine'?picked==='Raka Pratama':!!picked&&picked!=='Raka Pratama'));
+      const base=searchMatch&&(!status||row.dataset.status===status)&&
+        (!site||row.dataset.site===site)&&(!category||row.dataset.category===category)&&sourceMatch&&pickMatch;
+      const owned=isMine(row);
+      if(base){all++;if(owned)mine++;}
+      const ok=base&&(activeScope==='all'||owned);
       row.hidden=!ok;if(ok)shown++;
     });
+    document.querySelector('[data-scope="all"] .article-tab-count').textContent=all;
+    document.querySelector('[data-scope="mine"] .article-tab-count').textContent=mine;
     empty.classList.toggle('show',shown===0);
     results.textContent='Showing '+shown+' article'+(shown===1?'':'s');
   }
   articleSearch?.addEventListener('input',apply);
   document.querySelectorAll('.article-tab').forEach(tab=>tab.addEventListener('click',()=>{
-    document.querySelectorAll('.article-tab').forEach(x=>x.classList.remove('active'));tab.classList.add('active');activeStatus=tab.dataset.status;apply();
+    activeScope=tab.dataset.scope;
+    document.querySelectorAll('.article-tab').forEach(b=>{b.classList.toggle('active',b===tab);b.setAttribute('aria-pressed',String(b===tab))});
+    apply();
   }));
   document.getElementById('applyFilters')?.addEventListener('click',()=>{
-    const ids=['sourceFilter','pickFilter','siteFilter','categoryFilter','ownerFilter','dateFilter'];
+    const ids=['sourceFilter','pickFilter','siteFilter','categoryFilter','statusFilter','dateFilter'];
     const count=ids.filter(id=>document.getElementById(id).value).length;
     filterCount.hidden=count===0;filterCount.textContent=count;apply();filterPanel.classList.remove('open');filterBtn.classList.toggle('active',count>0);filterBtn.setAttribute('aria-expanded','false');
   });
   document.getElementById('resetFilters')?.addEventListener('click',()=>{
-    ['sourceFilter','pickFilter','siteFilter','categoryFilter','ownerFilter','dateFilter'].forEach(id=>document.getElementById(id).value='');
+    ['sourceFilter','pickFilter','siteFilter','categoryFilter','statusFilter','dateFilter'].forEach(id=>document.getElementById(id).value='');
     filterCount.hidden=true;filterBtn.classList.remove('active');apply();
   });
 
@@ -2360,15 +2402,6 @@ body.articles-page .article-title a:hover{
     btn.classList.toggle('is-active');
   }));
 
-  // Keep status badges accurate when new external draft samples are present.
-  document.querySelectorAll('.article-tab[data-status]').forEach(tab=>{
-    const key=tab.dataset.status;
-    const value=key==='all'?rows.length:key==='mine'?
-      rows.filter(row=>row.dataset.owner==='me').length:
-      rows.filter(row=>row.dataset.status===key).length;
-    const count=tab.querySelector('.article-tab-count');
-    if(count)count.textContent=String(value);
-  });
   lucide.createIcons();apply();
 })();
 </script>
@@ -2380,7 +2413,7 @@ body.articles-page .article-title a:hover{
 
   const head=document.querySelector('.article-list-head');
   if(head){
-    head.innerHTML='<span></span><span>Article</span><span>Updated</span><span class="article-col-reporter">Reporter / Editor</span><span>Status</span><span></span>';
+    head.innerHTML='<span>Article</span><span>Updated</span><span class="article-col-reporter">Reporter / Editor</span><span>Status</span><span></span>';
   }
 
   [...list.querySelectorAll('.article-row')].forEach((row,index)=>{
@@ -2395,10 +2428,6 @@ body.articles-page .article-title a:hover{
     const ownerName=owner?.querySelector('strong')?.textContent?.trim()||'—';
     const ownerRole=owner?.querySelector('span')?.textContent?.trim()||'—';
     const updated=time?.textContent?.trim()||'—';
-
-    const check=document.createElement('div');
-    check.className='article-select-cell';
-    check.innerHTML='<input class="article-row-check" type="checkbox" aria-label="Select article">';
 
     const updatedCell=document.createElement('div');
     updatedCell.className='article-updated-cell';
@@ -2419,7 +2448,7 @@ body.articles-page .article-title a:hover{
     if(more) actions.appendChild(more);
 
     row.innerHTML='';
-    row.append(check,main,updatedCell,reporter,status,actions);
+    row.append(main,updatedCell,reporter,status,actions);
 
     const menu=more?.querySelector('.article-row-menu');
     if(menu){
@@ -2449,19 +2478,6 @@ body.articles-page .article-title a:hover{
     e.stopPropagation();btn.classList.toggle('is-active');
   }));
 
-  const tabs=[...document.querySelectorAll('.article-tab')];
-  const mine=tabs.find(t=>t.dataset.status==='mine');
-  if(!mine){
-    const all=tabs.find(t=>t.dataset.status==='all');
-    if(all){
-      const b=document.createElement('button');
-      b.className='article-tab';b.type='button';b.dataset.status='mine';b.textContent='My Articles ';
-      const n=document.createElement('span');n.className='article-tab-count';n.textContent='4';b.appendChild(n);
-      all.after(b);
-      b.addEventListener('click',()=>{tabs.forEach(t=>t.classList.remove('active'));b.classList.add('active')});
-    }
-  }
-
   lucide.createIcons();
 })();
 </script>
@@ -2471,7 +2487,7 @@ body.articles-page .article-title a:hover{
 (function(){
   const head=document.querySelector('.article-list-head');
   if(head){
-    head.innerHTML='<span></span><span>Article</span><span>Last Update</span><span class="article-col-reporter">Reporter / Editor</span><span>Status</span><span>Action</span>';
+    head.innerHTML='<span>Article</span><span>Last Update</span><span class="article-col-reporter">Reporter / Editor</span><span>Status</span><span>Action</span>';
   }
 
   document.querySelectorAll('.article-row').forEach(row=>{
@@ -2540,7 +2556,7 @@ body.articles-page .article-title a:hover{
   }));
 
   const search=document.getElementById('articleSearch');
-  if(search) search.placeholder='Search title, reporter, editor, or category…';
+  if(search) search.placeholder='Search title, reporter, or tag…';
   const subtitle=document.querySelector('.article-page-head p');
   if(subtitle) subtitle.textContent='Kelola dan lanjutkan pekerjaan artikel editorial.';
 

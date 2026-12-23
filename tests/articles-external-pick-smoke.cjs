@@ -12,11 +12,16 @@ const { mkdirSync } = require('node:fs');
     await page.waitForSelector('.article-row[data-source="kira"] .nr-assignment-state',{timeout:20000});
     const rows = page.locator('.article-row');
     if (await rows.count() !== 16) throw Error('Expected 10 original + 6 external demo articles');
-    const allCount = await page.locator('.article-tab[data-status="all"] .article-tab-count').textContent();
-    const draftCount = await page.locator('.article-tab[data-status="draft"] .article-tab-count').textContent();
-    if (allCount.trim() !== '16' || draftCount.trim() !== '9') {
-      throw Error('Status counts not updated for external drafts: '+allCount+' / '+draftCount);
-    }
+    const allCount = await page.locator('.article-tab[data-scope="all"] .article-tab-count').textContent();
+    if (allCount.trim() !== '16') throw Error('All Articles count should include external drafts');
+    await page.locator('#filterBtn').click();
+    await page.locator('#statusFilter').selectOption('draft');
+    await page.locator('#applyFilters').click();
+    if (await page.locator('.article-row:not([hidden])').count() !== 9)
+      throw Error('Draft status should include the external draft examples');
+    await page.locator('#filterBtn').click();
+    await page.locator('#resetFilters').click();
+    await page.locator('#filterBtn').click();
 
     const kira = page.locator('.article-row[data-source="kira"]');
     const gempa = page.locator('.article-row[data-source="gempa"]');
@@ -109,11 +114,15 @@ const { mkdirSync } = require('node:fs');
     if (await page.locator('.article-row:not([hidden])').count() !== 4)
       throw Error('External + Available filters should combine to show four drafts');
 
-    // Source and Pick should compose with the existing status tab.
-    await page.locator('.article-tab[data-status="published"]').click();
+    // Source and Pick should compose with the Status filter.
+    await page.locator('#filterBtn').click();
+    await page.locator('#statusFilter').selectOption('published');
+    await page.locator('#applyFilters').click();
     if (await page.locator('.article-row:not([hidden])').count())
       throw Error('Published + External + Available should return zero rows');
-    await page.locator('.article-tab[data-status="all"]').click();
+    await page.locator('#filterBtn').click();
+    await page.locator('#statusFilter').selectOption('');
+    await page.locator('#applyFilters').click();
 
     await page.locator('#filterBtn').click();
     await page.locator('#sourceFilter').selectOption('external');
