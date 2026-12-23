@@ -22,6 +22,16 @@
 - Current Published/Modified dates are dummy values in the preview. **Backend integration is required** for authoritative original timestamps, article ownership, role permissions, immutable audit logs, and controlled publication of reader-facing metadata.
 - Do not use a custom display date to conceal the real publication date in editorial audit/history. Product and Editorial/Legal must approve the public-facing disclosure and related advertorial labeling before production deployment.
 
+## Recommended CMS handover contract
+For a production API, keep **separate fields**:
+- `published_at` — authoritative and immutable original publish timestamp.
+- `modified_at` — authoritative edit timestamp.
+- `display_published_at_override` — optional WIB display-date override, only enabled for approved Advertorial records.
+- `display_date_reason` / `display_date_changed_by` / `display_date_changed_at` — review and accountability.
+- Append-only server audit with before/after values, actor and reason; require a restricted editorial/publisher permission.
+
+The override must **not** rewrite `published_at`, `modified_at`, scheduled publishing, canonical `datePublished` structured data, or canonical/sitemap chronology. Front-end use and disclosure of the override must be reviewed by Editorial/Legal so readers are not misled.
+
 ## QA
 - `tests/advertorial-display-date-smoke.cjs`: Chromium assertions for Advertorial-only visibility, validation, separate read-only original/modified/schedule values, local draft reload, audit actions, Review & Publish preview, Dark Mode and mobile.
 - `.github/workflows/advertorial-display-date-smoke.yml`: independent browser test on Ubuntu 24.04.
