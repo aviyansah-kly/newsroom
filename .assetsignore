@@ -23,3 +23,11 @@
 !/favicon.ico
 !/robots.txt
 !/sitemap.xml
+# Public documentation portal; only allow browser-facing files.
+!/design-system/portal/
+!/design-system/portal/index.html
+!/design-system/portal/portal.css
+!/design-system/portal/portal.js
+!/design-system/portal/catalog.js
+!/design-system/portal/lucide-icons.js
+!/design-system/portal/live-fixtures.css

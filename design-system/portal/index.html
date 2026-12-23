@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Dokumentasi dan playground design system untuk Newsroom.">
+<title>Newsroom Design System</title>
+<link rel="icon" href="/assets/KLY%20Logo.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/design-system/foundations/tokens.css">
+<link rel="stylesheet" href="/styles/newsroom-design-system.css">
+<link rel="stylesheet" href="/styles/newsroom-dark-mode.css">
+<link rel="stylesheet" href="/styles/newsroom-theme-tokens.css">
+<link rel="stylesheet" href="/design-system/portal/live-fixtures.css">
+<link rel="stylesheet" href="/design-system/portal/portal.css">
+<script src="/scripts/components/tag-input-model.js" defer></script>
+<script src="/design-system/portal/portal.js" type="module"></script>
+</head>
+<body>
+<a href="#content" class="skip">Langsung ke konten</a>
+<header class="global"><div class="top">
+<button type="button" class="icon mobile-toggle" aria-label="Menu dokumentasi" aria-controls="left-nav" aria-expanded="false" id="toggle-menu"><span data-icon="menu" data-icon-size="20"></span></button>
+<a class="identity" href="#/home"><span class="kly-lockup"><img src="/assets/KLY%20Logo.png" alt="KLY"></span><span>Newsroom <small>Design System</small></span></a>
+<span class="release">v0.3</span>
+<div class="top-actions"><button id="search-open" class="finder" type="button" aria-label="Cari dokumentasi"><span data-icon="search" data-icon-size="16"></span><span>Cari dokumentasi</span><kbd>⌘ K</kbd></button><button id="theme" class="icon" type="button" aria-label="Aktifkan dark mode"><span data-icon="moon" data-icon-size="18"></span></button></div>
+</div></header>
+<div class="site-layout"><aside class="sidebar" id="left-nav"><nav aria-label="Dokumentasi utama"></nav><p class="side-end">KLY CMS · Documentation</p></aside>
+<main id="content" class="main" tabindex="-1"></main><aside class="toc"><nav aria-label="Isi halaman"></nav></aside></div>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Cari dokumentasi</h2><button type="button" class="icon" data-close aria-label="Tutup pencarian"><span data-icon="x" data-icon-size="18"></span></button></div><div class="dialog-body"><input type="search" class="nr-field" id="query" placeholder="Cari Button, Preview, validasi…" aria-label="Cari topik"><p class="result-count" role="status"></p><div class="result-list"></div></div></dialog>
+<dialog id="demo-dialog" aria-labelledby="demo-title"><div class="dialog-head"><h2 id="demo-title" tabindex="-1"></h2><button type="button" class="icon" data-close aria-label="Tutup dialog"><span data-icon="x" data-icon-size="18"></span></button></div><div class="dialog-body"></div><div class="dialog-foot"></div></dialog>
+<p id="announce" class="sr-only" role="status"></p>
+</body></html>

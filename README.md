@@ -30,3 +30,10 @@ Navigation menggunakan link/URL, action menggunakan button, toggle menggunakan b
 - [Field Label Title Case](design-system/field-label-title-case.md) — standard capitalization for form labels across Newsroom.
 
 - [UI Terminology Glossary](design-system/ui-terminology-glossary.md) — canonical naming across fields, modals, validation and pages.
+
+## Design System Portal
+
+- [Buka Design System](https://newsroom.avi-yansah.workers.dev/design-system/portal/) untuk panduan, tokens, dan playground.
+- `design-system/portal/` adalah halaman statis tanpa dependensi build dan tanpa koneksi data editorial. CSS foundation tetap dibaca dari `design-system/foundations/tokens.css`.
+- Source of truth tetap kontrak di `design-system/` dan `docs/`; perbarui contoh portal saat kontrak berubah. Untuk mengecek lokal, serve root repo melalui HTTP dan buka `/design-system/portal/`.
+- Portal ini terpisah dari editor di root. Gunakan data dummy dan deploy dengan konfigurasi Worker `newsroom` yang sama.
