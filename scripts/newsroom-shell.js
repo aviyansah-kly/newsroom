@@ -124,6 +124,21 @@
     root.append(trigger,pop);container.append(root);
   }
   function init(){
+    // Advertorial display-date metadata is an isolated, opt-in Editor enhancement.
+    // Mount through the shared shell rather than modifying the locked index.html.
+    if(document.querySelector('#articleType') && document.querySelector('#infoPane') &&
+       !document.querySelector('script[data-nr-advertorial-display-date]')){
+      if(!document.querySelector('link[data-nr-advertorial-display-date]')){
+        const css=document.createElement('link');css.rel='stylesheet';
+        css.href='styles/newsroom-advertorial-display-date.css';
+        css.setAttribute('data-nr-advertorial-display-date','1');
+        document.head.appendChild(css);
+      }
+      const js=document.createElement('script');
+      js.src='scripts/newsroom-advertorial-display-date.js';
+      js.setAttribute('data-nr-advertorial-display-date','1');
+      document.body.appendChild(js);
+    }
     const editor=document.querySelector('#cmsNavDrawer');
     if(editor){
       let bottom=editor.querySelector('.cms-nav-bottom');
