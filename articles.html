@@ -1535,7 +1535,7 @@ body.articles-page .article-toolbar{grid-template-columns:minmax(0,1fr)!importan
 /* Articles index — adjacent Preview and Settings, explicit editorial ownership. */
 body.articles-page .article-list-head,
 body.articles-page .article-row{
-  grid-template-columns:minmax(0,1fr) 104px minmax(146px,162px) minmax(132px,max-content) 246px!important;
+  grid-template-columns:minmax(0,1fr) 104px minmax(146px,162px) minmax(132px,max-content) 250px!important;
 }
 body.articles-page .article-list-head>span:last-child{
   text-align:right!important;justify-self:stretch!important;padding-right:0!important;
@@ -1573,7 +1573,7 @@ body.articles-page .article-row .article-actions-cell{
   display:flex!important;flex-wrap:wrap;align-items:flex-start!important;
   justify-content:flex-end!important;gap:6px!important;
 }
-body.articles-page .article-actions-cell>.article-more{flex:0 0 82px;position:relative}
+body.articles-page .article-actions-cell>.article-more{flex:0 0 82px;min-width:0;position:relative}
 body.articles-page .article-actions-cell>.article-distribute-btn{flex:0 0 80px}
 body.articles-page .article-row .article-actions-cell>.article-preview-btn{
   display:inline-flex!important;flex:0 0 72px;align-items:center;justify-content:center;
@@ -1604,7 +1604,7 @@ body.articles-page .article-actions-cell :is(.article-preview-btn,.article-distr
 }
 @media(max-width:1180px) and (min-width:901px){
   body.articles-page .article-list-head,body.articles-page .article-row{
-    grid-template-columns:minmax(0,1fr) 94px 132px 246px!important;
+    grid-template-columns:minmax(0,1fr) 94px 132px 250px!important;
   }
   body.articles-page .article-row .article-reporter-cell{
     grid-column:1/-1;grid-row:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px;
@@ -2749,7 +2749,7 @@ body.articles-page .article-actions-cell :is(.article-preview-btn,.article-distr
     btn.setAttribute('title','Preview article');
     btn.setAttribute('aria-label','Preview article');
     const span=btn.querySelector('span');
-    if(span) span.textContent='';
+    if(span) span.textContent='Preview';
   });
 
   /* Close sibling submenus before opening another one. */
