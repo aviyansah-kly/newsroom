@@ -23,14 +23,21 @@
     const owner = row.querySelector('.article-owner, .article-reporter-cell');
     if (!owner) return null;
     const name = owner.querySelector('strong');
-    const label = owner.querySelector('span');
+    const label = owner.querySelector(':scope > span');
     const mine = editor === CURRENT_EDITOR;
-    if (name) name.textContent = editor || 'Unassigned';
-    if (label) {
-      label.textContent = !editor ? 'Available' : mine ? 'Assigned to You' : 'Assigned';
-      label.className = 'nr-assignment-state ' + (!editor ? 'is-available' : mine ? 'is-mine' : 'is-locked');
-      label.title = editor && !mine ? 'Assigned to ' + editor : label.textContent;
+    owner.dataset.assignment = !editor ? 'unassigned' : mine ? 'mine' : 'assigned';
+    if (name) {
+      name.replaceChildren();
+      if (editor) {
+        const role = document.createElement('span');
+        role.className = 'nr-role-prefix';
+        role.textContent = 'Editor · ';
+        name.append(role, document.createTextNode(editor + (mine ? ' (You)' : '')));
+      } else {
+        name.textContent = 'No editor assigned';
+      }
     }
+    if (label) label.textContent = '';
     return owner;
   }
 
@@ -93,11 +100,12 @@
       button.type = 'button';
       button.className = 'nr-btn nr-pick-button ' + (mine ? 'is-release' : 'is-claim');
       button.dataset.pickAction = mine ? 'release' : 'pick';
-      button.textContent = mine ? 'Release' : 'Assign to Me';
+      button.textContent = mine ? 'Release Assignment' : 'Assign to Me';
+      button.title = mine ? 'Kembalikan artikel ke antrean editor' : 'Ambil artikel untuk Anda tangani';
       button.setAttribute('aria-label',(mine?'Release article assignment: ':'Assign article to me: ')+(row.dataset.title || 'Draft'));
       panel.appendChild(button);
     }
-    // Assigned to someone else: owner name + Assigned label are sufficient.
+    // The assigned editor is visible; only the current assignee can release it.
     // Keep the button absent and disable Settings, while Preview stays active.
     row.dataset.owner = mine ? 'me' : 'team';
 
@@ -107,9 +115,9 @@
       // Editor. Preview via eye remains available.
       menuTrigger.disabled = !mine;
       menuTrigger.setAttribute('aria-label', mine ?
-        'Settings Artikel (Demo)' : 'Settings terkunci — Assign to Me terlebih dahulu');
+        'Settings Artikel (Demo)' : (available ? 'Settings terkunci: pilih Assign to Me dulu' : 'Settings terkunci: artikel ditangani ' + owner));
       menuTrigger.title = mine ? 'Settings Artikel (Demo)' :
-        (available ? 'Assign to Me sebelum mengedit' : 'Assigned to '+owner);
+        (available ? 'Pilih Assign to Me untuk membuka Settings' : 'Artikel ditangani oleh ' + owner);
       const wrapper = menuTrigger.closest('.article-more');
       if (wrapper && !mine) wrapper.classList.remove('open');
     }
