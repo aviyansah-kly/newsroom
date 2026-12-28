@@ -20,24 +20,29 @@
   function reflectOwner(row, editor) {
     // The existing Reporter / Editor cell is the natural home of assignment.
     // Keeping controls out of article copy preserves uniform row spacing.
-    const owner = row.querySelector('.article-owner, .article-reporter-cell');
+    const owner = row.querySelector('.article-reporter-cell');
     if (!owner) return null;
-    const name = owner.querySelector('strong');
-    const label = owner.querySelector(':scope > span');
+    const roles = owner.querySelector('.nr-person-lines');
     const mine = editor === CURRENT_EDITOR;
     owner.dataset.assignment = !editor ? 'unassigned' : mine ? 'mine' : 'assigned';
-    if (name) {
-      name.replaceChildren();
-      if (editor) {
-        const role = document.createElement('span');
-        role.className = 'nr-role-prefix';
-        role.textContent = 'Editor · ';
-        name.append(role, document.createTextNode(editor + (mine ? ' (You)' : '')));
-      } else {
-        name.textContent = 'No editor assigned';
+    if (roles) {
+      const line = document.createElement('div');
+      line.className = 'nr-person-line';
+      const label = document.createElement('dt');
+      label.className = 'nr-person-label';
+      label.textContent = 'Editor';
+      const name = document.createElement('dd');
+      name.className = 'nr-person-name';
+      name.textContent = editor || 'Unassigned';
+      if (mine) {
+        const self = document.createElement('span');
+        self.className = 'nr-person-self';
+        self.textContent = 'You';
+        name.append(self);
       }
+      line.append(label, name);
+      roles.replaceChildren(line);
     }
-    if (label) label.textContent = '';
     return owner;
   }
 
