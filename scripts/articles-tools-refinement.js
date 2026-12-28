@@ -13,6 +13,15 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
+  function articleChannel(row) {
+    const kicker = row.querySelector('.article-kicker > span')?.textContent || '';
+    // Regular articles show Channel · Subchannel. Imported drafts show Source instead.
+    const channel = row.dataset.channel?.trim() ||
+      (!row.classList.contains('nr-external-draft') && kicker.split('·')[0].trim()) ||
+      row.dataset.category?.trim() || '';
+    return { label: channel || 'Kanal', glyph: /^tv$/i.test(channel) ? 'tv' : 'layers', available: Boolean(channel) };
+  }
+
   function initialState(row) {
     const quick = (name) => !!row.querySelector('.article-quick-btn[data-action="' + name + '"].is-active');
     const option = (name) => !!row.querySelector('.article-feature-option[data-choice="' + name + '"].is-active');
@@ -27,9 +36,9 @@
       feedback: quick('feedback'),
       varnish: quick('varnish'),
       headlineHome: option('Headline · Home') || isFirst,
-      headlineTV: option('Headline · TV'),
+      headlineChannel: option('Headline · TV'),
       pinHome: option('Pin Article · Home'),
-      pinTV: option('Pin Article · TV'),
+      pinChannel: option('Pin Article · TV'),
       adsDesktop: option('Article Ads · Desktop') || isFirst,
       adsMobile: option('Article Ads · Mobile'),
       advanced: false,
@@ -51,6 +60,7 @@
     '<span class="nr-tools-check" aria-hidden="true">' + (on ? icon('check') : '') + '</span></button>';
 
   function menuHTML(row, s) {
+    const channel = articleChannel(row);
     return '' +
       '<div class="nr-tools-header"><strong>Settings</strong>' +
       '<button type="button" class="nr-tools-close" data-tools-command="close" aria-label="Tutup Tools">' + icon('x') + '</button></div>' +
@@ -61,13 +71,13 @@
           '<span><strong>Headline</strong></span></div>' +
           '<div class="nr-tools-choices">' +
             choice('headlineHome', 'Homepage', 'house', s.headlineHome) +
-            choice('headlineTV', 'TV', 'tv', s.headlineTV) +
+            (channel.available ? choice('headlineChannel', escapeHTML(channel.label), channel.glyph, s.headlineChannel) : '') +
           '</div></div>' +
           '<div class="nr-tools-field"><div class="nr-tools-field-head">' + icon('pin') +
           '<span><strong>Pin Artikel</strong></span></div>' +
           '<div class="nr-tools-choices">' +
             choice('pinHome', 'Homepage', 'house', s.pinHome) +
-            choice('pinTV', 'TV', 'tv', s.pinTV) +
+            (channel.available ? choice('pinChannel', escapeHTML(channel.label), channel.glyph, s.pinChannel) : '') +
           '</div></div>' +
           toggleRow('curated', 'Curated', '', 'badge-check', s.curated) +
           toggleRow('exclude', 'Exclude', '', 'ban', s.exclude) +
@@ -112,10 +122,11 @@
 
   function syncRow(row, s) {
     // Show compact, deduplicated settings as read-only chips in the index.
+    const channel = articleChannel(row);
     const keys = [
       ['distribute', 'Distribusi', 'send'], ['headlineHome', 'Headline Homepage', 'panel-top'],
-      ['headlineTV', 'Headline TV', 'tv'], ['pinHome', 'Pin Homepage', 'pin'],
-      ['pinTV', 'Pin TV', 'pin'], ['curated', 'Curated', 'badge-check'],
+      ['headlineChannel', 'Headline ' + channel.label, channel.glyph], ['pinHome', 'Pin Homepage', 'pin'],
+      ['pinChannel', 'Pin ' + channel.label, 'pin'], ['curated', 'Curated', 'badge-check'],
       ['exclude', 'Exclude', 'ban'], ['adult', 'Konten Dewasa', 'shield-alert'],
 
       ['feedback', 'Feedback', 'message-square'], ['varnish', 'Bypass Varnish', 'refresh-cw-off']
@@ -129,7 +140,7 @@
     }
     if (chips) {
       chips.replaceChildren();
-      keys.filter(([key]) => s[key]).forEach(([, label, glyph]) => {
+      keys.filter(([key]) => s[key] && (!key.endsWith('Channel') || channel.available)).forEach(([, label, glyph]) => {
         const chip = document.createElement('span');
         chip.className = 'article-setting-chip';
         chip.title = label;
