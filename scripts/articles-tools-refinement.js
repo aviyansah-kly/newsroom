@@ -221,7 +221,8 @@
     direct.className='nr-btn article-distribute-btn';
     direct.innerHTML=icon('send')+'<span>Distribute</span>';
     direct.addEventListener('click',()=>openDistribution(row,state,direct));
-    if(state.published)more.before(direct);
+    const preview = row.querySelector('.article-preview-btn');
+    (preview || more).before(direct);
     render();
     syncRow(row, state);
     if(window.lucide?.createIcons)window.lucide.createIcons({nodes:[direct]});
