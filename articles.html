@@ -1543,7 +1543,7 @@ body.articles-page .article-list-head>span:last-child{
 body.articles-page .article-row .article-reporter-cell{
   min-width:0;display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;
 }
-/* Name-first ownership stacks: the full column stays available for long names. */
+/* Name-first ownership stacks with centered self badge. */
 body.articles-page .article-reporter-cell .nr-person-lines{
   width:100%;min-width:0;display:grid;gap:8px;margin:0;
 }
@@ -1555,14 +1555,18 @@ body.articles-page .article-reporter-cell .nr-person-name{
   margin:0;white-space:normal;overflow-wrap:anywhere;font-weight:400;
 }
 body.articles-page .article-reporter-cell .nr-person-label{
-  grid-area:role;font-size:12px;line-height:15px;color:var(--nr-muted,#64748b);
+  grid-area:role;font-size:12px;line-height:16px;color:var(--nr-muted,#64748b);
 }
 body.articles-page .article-reporter-cell .nr-person-name{
-  grid-area:name;font-size:13px;line-height:18px;color:var(--nr-text,#0f172a);
+  grid-area:name;font-size:14px;line-height:20px;color:var(--nr-text,#0f172a);
 }
 body.articles-page .article-reporter-cell[data-assignment="unassigned"] .nr-person-name{color:var(--nr-muted,#64748b)}
+body.articles-page .article-reporter-cell[data-assignment="mine"] .nr-person-name{
+  display:flex;align-items:center;gap:6px;min-width:0;
+}
 body.articles-page .article-reporter-cell .nr-person-self{
-  display:inline-block;vertical-align:baseline;white-space:nowrap;margin:0 0 0 4px;padding:0 5px;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  white-space:nowrap;margin:0;padding:0 5px;
   font-size:11px;line-height:16px;font-weight:500;border-radius:4px;
   color:var(--nr-blue,#2563eb);background:var(--nr-blue-soft,#eff6ff);
 }
