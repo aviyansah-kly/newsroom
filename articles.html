@@ -1532,10 +1532,10 @@ body.articles-page .article-toolbar{grid-template-columns:minmax(0,1fr)!importan
 .article-distribute-btn{display:none!important}
 }
 
-/* Articles index — ownership and tools. Keep article/status behavior intact. */
+/* Articles index — adjacent Preview and Settings, explicit editorial ownership. */
 body.articles-page .article-list-head,
 body.articles-page .article-row{
-  grid-template-columns:minmax(0,1fr) 104px minmax(146px,162px) minmax(136px,max-content) 216px!important;
+  grid-template-columns:minmax(0,1fr) 104px minmax(146px,162px) minmax(132px,max-content) 246px!important;
 }
 body.articles-page .article-list-head>span:last-child{
   text-align:right!important;justify-self:stretch!important;padding-right:0!important;
@@ -1557,17 +1557,32 @@ body.articles-page .article-reporter-cell .nr-pick-button.nr-btn{
   height:32px!important;min-height:32px!important;padding-inline:8px!important;
 }
 body.articles-page .article-reporter-cell .nr-pick-button.is-release{
-  margin-inline-start:-8px;
+  margin-inline-start:0;color:var(--nr-muted,#64748b);
+  border:1px solid var(--nr-border,#e2e8f0)!important;
+}
+body.articles-page .article-reporter-cell .nr-pick-button:focus-visible{
+  outline:2px solid var(--nr-blue,#2563eb);outline-offset:2px;
+}
+body.articles-page .article-reporter-cell[data-assignment="unassigned"]>strong{
+  color:var(--nr-muted,#64748b);font-weight:500;
+}
+body.articles-page .article-reporter-cell .nr-role-prefix{
+  display:inline!important;color:var(--nr-muted,#64748b);font-weight:400;
 }
 body.articles-page .article-row .article-actions-cell{
-  display:grid!important;grid-template-columns:36px 82px 86px;
-  align-items:start!important;justify-content:end!important;gap:6px!important;
+  display:flex!important;flex-wrap:wrap;align-items:flex-start!important;
+  justify-content:flex-end!important;gap:6px!important;
 }
-body.articles-page .article-actions-cell>.article-preview-btn{grid-column:1;grid-row:1}
-body.articles-page .article-actions-cell>.article-distribute-btn{grid-column:2;grid-row:1}
-body.articles-page .article-actions-cell>.article-more{
-  grid-column:3;grid-row:1;justify-self:stretch!important;position:relative;
+body.articles-page .article-actions-cell>.article-more{flex:0 0 82px;position:relative}
+body.articles-page .article-actions-cell>.article-distribute-btn{flex:0 0 80px}
+body.articles-page .article-row .article-actions-cell>.article-preview-btn{
+  display:inline-flex!important;flex:0 0 72px;align-items:center;justify-content:center;
+  width:72px!important;min-width:72px!important;white-space:nowrap;gap:4px;
+  font-size:12px!important;font-weight:600;color:var(--nr-text,#0f172a)!important;
 }
+body.articles-page .article-row .article-actions-cell>.article-preview-btn span{display:inline!important}
+body.articles-page .article-row .article-actions-cell>.article-preview-btn svg{width:14px!important;height:14px!important;flex:none}
+
 body.articles-page .article-row .article-actions-cell .article-action-menu-btn,
 body.articles-page .article-row .article-actions-cell .article-distribute-btn{
   width:100%!important;min-width:0!important;height:36px!important;padding:0 7px!important;
@@ -1589,7 +1604,7 @@ body.articles-page .article-actions-cell :is(.article-preview-btn,.article-distr
 }
 @media(max-width:1180px) and (min-width:901px){
   body.articles-page .article-list-head,body.articles-page .article-row{
-    grid-template-columns:minmax(0,1fr) 94px 136px 216px!important;
+    grid-template-columns:minmax(0,1fr) 94px 132px 246px!important;
   }
   body.articles-page .article-row .article-reporter-cell{
     grid-column:1/-1;grid-row:2;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 8px;
@@ -2536,7 +2551,10 @@ body.articles-page .article-actions-cell :is(.article-preview-btn,.article-distr
     reporter.className='article-reporter-cell';
     const person=document.createElement('strong');
     const editor=document.createElement('span');
-    person.textContent=ownerName;
+    const reporterRole=document.createElement('span');
+    reporterRole.className='nr-role-prefix';
+    reporterRole.textContent='Reporter · ';
+    person.append(reporterRole,document.createTextNode(ownerName));
     editor.textContent=ownerRole==='—'?'':ownerRole;
     reporter.append(person,editor);
 
