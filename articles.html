@@ -632,7 +632,7 @@ body.articles-page .article-title{
   margin:0!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
-  white-space:nowrap!important;
+  white-space:normal!important;
   font-size:14px!important;
   line-height:20px!important;
   font-weight:650!important;
@@ -1077,7 +1077,7 @@ body.articles-page .article-title{
   max-width:100%!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
-  white-space:nowrap!important;
+  white-space:normal!important;
 }
 body.articles-page .article-description{
   display:block!important;
@@ -1482,8 +1482,14 @@ body.articles-page .article-status-pill{
 }
 
 /* Headline is the primary entry point into the article workflow. */
+/* Keep short titles at one line and truncate only after the second. */
 body.articles-page .article-title a{
-  display:block;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  overflow:hidden;
+  overflow-wrap:anywhere;
   color:inherit;
 }
 body.articles-page .article-title a:hover{
